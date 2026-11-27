@@ -4,6 +4,10 @@ version = "1.0.0"
 
 dependencies = [
   "flake8",
+  "mazegenerator",
   "mypy",
-  "pygame"
+  "pygame",
 ]
+
+[tool.uv.sources]
+mazegenerator = { path = "mazegenerator-2.1.0-py3-none-any.whl" }

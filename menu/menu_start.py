@@ -32,6 +32,9 @@ def menu_start(WIDTH: int, HEIGHT: int) -> None:
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_SPACE:
                     print("ゲームスタート")
+                if event.key == pg.K_ESCAPE:
+                    run = False
+                    sys.exit()
             if event.type == pg.QUIT:
                 run = False
                 sys.exit()
