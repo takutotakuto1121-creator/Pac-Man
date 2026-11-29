@@ -54,3 +54,13 @@ dt = clock.tick(fps) / 1000
 飽きたからBlinky以外のゴーストの追跡は明日やって下さい
 startとendを直線で結んで
 一番近いmazeないのノードをendにするのが無難そう
+
+
+- データ構造の修正
+LevelStateにcharacterのインスタンスを全部持たせる
+
+- Game
+update
+collision detection
+draw
+などをやるクラス

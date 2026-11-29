@@ -65,6 +65,3 @@ class Speed(Enum):
     GHOST_EATEN = 5
     GHOST_HOUSE = 32
     PACGUM = 0
-
-
-class 

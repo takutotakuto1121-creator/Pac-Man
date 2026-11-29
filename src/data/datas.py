@@ -15,6 +15,7 @@ GameData                    : ゲーム内のすべてのデータ
 from pydantic import BaseModel, model_validator, Field, ConfigDict
 from dataclasses import dataclass, field
 from src.data.enums import GameScene, Direction, CharacterName, GhostMode
+from character import Character
 import pygame as pg
 
 
@@ -87,11 +88,7 @@ class LevelState:
     """
     次のlevelに進むとリセットされる値を格納するデータクラス
     """
-    pos: dict[CharacterName, Position]
-    ghost_mode: dict[CharacterName, GhostMode]
-    pacman_dir: Direction
-    pacgum: set[Position]
-    super_pacgum: set[Position]
+    characters: list[Character]
     eat_count: int
     eaten_time_left: float
     house_time_left: float
@@ -193,7 +190,3 @@ class GameData:
             Position(width - 1, height - 1),
             Position(0, height - 1)
         }
-
-
-if __name__ == "__main__":
-    pass
