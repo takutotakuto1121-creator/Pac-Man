@@ -212,31 +212,31 @@ class Inky(Ghost):
         return (x, y)
 
     def _get_next_dir_chase(self, level: LevelState) -> Direction:
-        width = self.config.width
-        height = self.config.height
-        start = self._get_nearest_center(self.x, self.y)
-        pacman = self._get_nearest_center(level.pacman.x, level.pacman.y)
-        blinky = self._get_nearest_center(level.blinky, level.pacman.y)
+        start = self._get_nearest_center((self.x, self.y))
+        pac_x, pac_y = self._get_nearest_center((level.pacman.x, level.pacman.y))
+        blinky_x, blinky_y = self._get_nearest_center((level.blinky.x, level.blinky.y))
 
-        if pacman.current_dir == Direction.UP:
-            pivot = (pacman.x, pacman.y - 2)
-        elif pacman.current_dir == Direction.DOWN:
-            pivot = (pacman.x, pacman.y + 2)
-        elif pacman.current_dir == Direction.RIGHT:
-            pivot = (pacman.x + 2, pacman.y)
-        elif pacman.current_dir == Direction.LEFT:
-            pivot = (pacman.x - 2, pacman.y)
+        pac_dir = level.pacman.current_dir
+        if pac_dir == Direction.UP:
+            pivot_x, pivot_y = pac_x, pac_y - 2
+        elif pac_dir == Direction.DOWN:
+            pivot_x, pivot_y = pac_x, pac_y + 2
+        elif pac_dir == Direction.RIGHT:
+            pivot_x, pivot_y = pac_x + 2, pac_y
+        elif pac_dir == Direction.LEFT:
+            pivot_x, pivot_y = pac_x - 2, pac_y
         else:
             raise ValueError("Direction must be UP, DOWN, RIGHT or LEFT")
 
-        end = (
-            max(0, min(2 * pivot.x - blinky.x, width)),
-            max(0, min(2 * pivot.y - blinky.y, height))
-        )
-        
-        direction = self._a_star(start, end)
+        raw_x = 2 * pivot_x - blinky_x
+        raw_y = 2 * pivot_y - blinky_y
 
-        return direction
+        end = (
+            max(0, min(self.config.width, raw_x)),
+            max(0, min(self.config.height, raw_y)),
+        )
+
+        return self._a_star(start, end)
 
 
 class Clyde(Ghost):
