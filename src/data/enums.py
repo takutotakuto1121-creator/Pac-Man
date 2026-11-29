@@ -56,7 +56,7 @@ class GhostMode(Enum):
     HOUSE = auto()
 
 
-class Speed(Enum):
+class Speed(int, Enum):
     """
     キャラクターの各状態のスピードを列挙
     """

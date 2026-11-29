@@ -1,7 +1,11 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from src.character.character import Character
 from src.data.enums import Speed, Direction
-from src.data.datas import LevelState
 import pygame as pg
+
+if TYPE_CHECKING:
+    from src.data.datas import LevelState
 
 class PacMan(Character):
     def update(self, dt: float, level: LevelState):
@@ -18,8 +22,10 @@ class PacMan(Character):
 
     def _get_next_dir(self, level: LevelState) -> Direction:
         keys = level.current_key
-    
-        if keys[pg.K_UP] or keys[pg.K_w]:
+
+        if keys is None:
+            return Direction.RIGHT
+        elif keys[pg.K_UP] or keys[pg.K_w]:
             return Direction.UP
         elif keys[pg.K_DOWN] or keys[pg.K_s]:
             return Direction.DOWN

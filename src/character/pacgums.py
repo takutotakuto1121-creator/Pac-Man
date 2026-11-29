@@ -1,6 +1,10 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from src.character.character import Character
-from src.data.datas import LevelState, LevelConfig
 from src.data.enums import Speed, Direction
+
+if TYPE_CHECKING:
+    from src.data.datas import LevelState, LevelConfig
 
 
 class PacGum(Character):

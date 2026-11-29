@@ -1,7 +1,11 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
-from src.data.datas import LevelConfig, LevelState
 from src.data.enums import Direction
 from math import floor, sqrt, ceil
+
+if TYPE_CHECKING:
+    from src.data.datas import LevelConfig, LevelState
 
 class Character(ABC):
     config: LevelConfig

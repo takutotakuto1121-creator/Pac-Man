@@ -15,7 +15,10 @@ GameData                    : ゲーム内のすべてのデータ
 from pydantic import BaseModel, model_validator, Field, ConfigDict
 from dataclasses import dataclass, field
 from src.data.enums import GameScene, Direction, CharacterName, GhostMode
-from character import Character
+from src.character.character import Character
+from src.character.pacman import PacMan
+from src.character.ghosts import Blinky, Pinky, Inky, Clyde
+from src.character.pacgums import PacGum, SuperPacGum
 import pygame as pg
 
 
@@ -34,14 +37,14 @@ class JsonConfig(BaseModel):
     level_max_time: int = Field(ge=1)
 
 
-@dataclass(frozen=True)
-class WindowConfig:
+class WindowConfig(BaseModel):
     """"
     pygameで作成するwindowに関するデータを格納するデータクラス
     """
-    width: int = field(default=800, ge=400, le=1600)
-    height: int = field(default=600, ge=300, le=1200)
-    fps: int = field(default=60, ge=30, le=120)
+    model_config = ConfigDict(frozen=True)
+    width: int = Field(default=800, ge=400, le=1600)
+    height: int = Field(default=600, ge=300, le=1200)
+    fps: int = Field(default=60, ge=30, le=120)
 
 
 @dataclass(frozen=True)
@@ -89,11 +92,26 @@ class LevelState:
     次のlevelに進むとリセットされる値を格納するデータクラス
     """
     characters: list[Character]
+    pacgums: list[Character]
     eat_count: int
     eaten_time_left: float
     house_time_left: float
     game_time_left: float
-    current_keys: pg.key.ScancodeWrapper
+    current_keys: pg.key.ScancodeWrapper | None
+
+    @property
+    def pacman(self) -> PacMan:
+        for character in self.characters:
+            if isinstance(character, PacMan):
+                return character
+        raise ValueError("levelstate doesn't have pacman instance.")
+
+    @property
+    def blinky(self) -> Blinky:
+        for character in self.characters:
+            if isinstance(character, Blinky):
+                return character
+        raise ValueError("levelstate doesn't have blinky instance.")
 
 
 class GameData:
@@ -123,70 +141,33 @@ class GameData:
         )
 
     def reset_level_as(self, level: int) -> LevelState:
-        level_config = self.config.levels[level]
-
-        pos = self._init_level_pos(level_config)
-        ghost_mode = self._init_ghost_mode()
-        pacman_dir = Direction.RIGHT
-        pacgum = self._init_pacgum(level_config)
-        super_pacgum = self._init_super_pacgum(level_config)
+        config = self.config.levels[level]
+        characters = self._get_characters(config)
+        pacgums = self._get_pacgums(config)
         eat_count = 0
         eaten_time_left = 0
         house_time_left = 0
         game_time_left = self.config.setting.level_max_time
+        current_keys = None
 
         return LevelState(
-            pos=pos,
-            ghost_mode=ghost_mode,
-            pacman_dir=pacman_dir,
-            pacgum=pacgum,
-            super_pacgum=super_pacgum,
+            characters=characters,
+            pacgums=pacgums,
             eat_count=eat_count,
             eaten_time_left=eaten_time_left,
             house_time_left=house_time_left,
-            game_time_left=game_time_left
+            game_time_left=game_time_left,
+            current_keys=current_keys
         )
 
-    def _init_level_pos(self, level_config: LevelConfig) -> dict[CharacterName, Position]:
-        width = level_config.width
-        height = level_config.height
+    def _get_characters(self, config: LevelConfig) -> list[Character]:
+        characters = []
+        characters.append(PacMan(config))
+        characters.append(Blinky(config))
+        characters.append(Pinky(config))
+        characters.append(Inky(config))
+        characters.append(Clyde(config))
+        return characters
 
-        pacman_pos = Position(x=width // 2, y=height // 2)
-        blinky_pos = Position(x=0, y=0)
-        pinky_pos = Position(x=width - 1, y=0)
-        inky_pos = Position(x=width -1 , y=height - 1)
-        clyde_pos = Position(x=0, y=height - 1)
-
-        pos = {
-            CharacterName.PACMAN: pacman_pos,
-            CharacterName.BLINKY: blinky_pos,
-            CharacterName.PINKY: pinky_pos,
-            CharacterName.INKY: inky_pos,
-            CharacterName.CLYDE: clyde_pos
-        }
-
-        return pos
-
-    def _init_ghost_mode(self) -> dict[CharacterName, GhostMode]:
-        return {
-            CharacterName.BLINKY: GhostMode.SCATTER,
-            CharacterName.PINKY: GhostMode.SCATTER,
-            CharacterName.INKY: GhostMode.SCATTER,
-            CharacterName.CLYDE: GhostMode.SCATTER
-        }
-
-    def _init_pacgum(self, level_config: LevelConfig) -> set[Position]:
-        pacgum = {}
-        pacgum_num = self.config.setting.pacgum
-        return {}
-
-    def _init_super_pacgum(self, level_config: LevelConfig) -> set[Position]:
-        width = level_config.width
-        height = level_config.height
-
-        return {
-            Position(0, 0),
-            Position(width - 1, 0),
-            Position(width - 1, height - 1),
-            Position(0, height - 1)
-        }
+    def _get_pacgums(self, config: LevelConfig) -> list[Character]:
+        return [PacGum(0, 0, config)]

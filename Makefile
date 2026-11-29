@@ -26,7 +26,8 @@ debug:install
 
 clean:
 	rm -rf __pycache__/
-	rm -rf */__pycache/
+	rm -rf */__pycache__/
+	rm -rf */*/__pycache__/
 	rm -rf .mypy_cache/
 	rm -rf */.mypy_cache/
 

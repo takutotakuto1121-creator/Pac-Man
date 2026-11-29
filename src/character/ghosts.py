@@ -1,9 +1,13 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from src.character.character import Character
 from src.data.enums import GhostMode, Speed, Direction
-from src.data.datas import LevelConfig, LevelState
 import heapq
 import random
 from abc import abstractmethod
+
+if TYPE_CHECKING:
+    from src.data.datas import LevelConfig, LevelState
 
 
 class Ghost(Character):
@@ -158,7 +162,7 @@ class Ghost(Character):
         return self._a_star(next, (x, y))
         
 
-class Blynky(Ghost):
+class Blinky(Ghost):
     def _get_spawn_point(self) -> tuple[int, int]:
         x = 0
         y = 0
