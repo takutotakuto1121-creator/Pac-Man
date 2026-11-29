@@ -15,6 +15,7 @@ GameData                    : ゲーム内のすべてのデータ
 from pydantic import BaseModel, model_validator, Field, ConfigDict
 from dataclasses import dataclass, field
 from src.data.enums import GameScene, Direction, CharacterName, GhostMode
+import pygame as pg
 
 
 class JsonConfig(BaseModel):
@@ -95,6 +96,7 @@ class LevelState:
     eaten_time_left: float
     house_time_left: float
     game_time_left: float
+    current_keys: pg.key.ScancodeWrapper
 
 
 class GameData:

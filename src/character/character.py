@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 from src.data.datas import LevelConfig, LevelState
 from src.data.enums import Direction
 from math import floor, sqrt
-from pygame import clock
 
 class Character(ABC):
     config: LevelConfig
