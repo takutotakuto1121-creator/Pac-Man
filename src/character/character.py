@@ -66,7 +66,7 @@ class Character(ABC):
         nearest = self._get_next_center()
         distance_to_center = self._get_distance_to(nearest)
         distance_direction, distance_next_direction = self._get_direction_distance(total, distance_to_center, nearest)
-        self._update_position(self, distance_direction, distance_next_direction)
+        self._update_position(distance_direction, distance_next_direction)
         if self._change_current_dir:
             self.current_dir = self.next_dir
             self._change_current_dir = False

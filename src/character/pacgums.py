@@ -17,7 +17,7 @@ class PacGum(Character):
         pass
 
     def _get_spawn_point(self) -> tuple[int, int]:
-        return (1, 1)
+        return (0, 0)
 
     def _get_default_speed(self) -> int:
         return Speed.PACGUM
@@ -40,7 +40,7 @@ class SuperPacGum(Character):
         pass
 
     def _get_spawn_point(self) -> tuple[int, int]:
-        return (1, 1)
+        return (0, 0)
 
     def _get_default_speed(self) -> int:
         return Speed.PACGUM

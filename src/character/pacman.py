@@ -9,8 +9,8 @@ class PacMan(Character):
         self._move(dt)
 
     def _get_spawn_point(self) -> tuple[int, int]:
-        x = self.config.width // 2 + 1
-        y = self.config.height // 2 + 1
+        x = self.config.width // 2
+        y = self.config.height // 2
         return (x, y)
 
     def _get_default_speed(self) -> int:

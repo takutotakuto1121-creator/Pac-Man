@@ -152,16 +152,16 @@ class Ghost(Character):
         org_x, org_y = org_next
         next = int(org_x), int(org_y)
     
-        x = self.config.width // 2 + 1
-        y = self.config.height // 2 + 1
+        x = self.config.width // 2
+        y = self.config.height // 2
 
         return self._a_star(next, (x, y))
         
 
 class Blynky(Ghost):
     def _get_spawn_point(self) -> tuple[int, int]:
-        x = 1
-        y = 1
+        x = 0
+        y = 0
 
         return (x, y)
 
@@ -176,8 +176,8 @@ class Blynky(Ghost):
 
 class Pinky(Ghost):
     def _get_spawn_point(self) -> tuple[int, int]:
-        x = self.config.width
-        y = 1
+        x = self.config.width - 1
+        y = 0
 
         return (x, y)
 
@@ -191,11 +191,11 @@ class Pinky(Ghost):
         if pacman.current_dir == Direction.UP:
             end = (pac_x, max(pac_y - 4, 0))
         elif pacman.current_dir == Direction.DOWN:
-            end = (pac_x, min(pac_y + 4, height))
+            end = (pac_x, min(pac_y + 4, height - 1))
         elif pacman.current_dir == Direction.RIGHT:
-            end = (min(pac_x + 4, width), pac_y)
+            end = (min(pac_x + 4, width - 1), pac_y)
         elif pacman.current_dir == Direction.LEFT:
-            end = (max(pac_x - 4) , pac_y)
+            end = (max(pac_x - 4, 0), pac_y)
         else:
             raise ValueError("Direction must be UP, DOWN, RIGHT or LEFT")
 
@@ -206,8 +206,8 @@ class Pinky(Ghost):
 
 class Inky(Ghost):
     def _get_spawn_point(self) -> tuple[int, int]:
-        x = self.config.width
-        y = self.config.height
+        x = self.config.width - 1
+        y = self.config.height - 1
 
         return (x, y)
 
@@ -232,8 +232,8 @@ class Inky(Ghost):
         raw_y = 2 * pivot_y - blinky_y
 
         end = (
-            max(0, min(self.config.width, raw_x)),
-            max(0, min(self.config.height, raw_y)),
+            max(0, min(self.config.width - 1, raw_x)),
+            max(0, min(self.config.height - 1, raw_y)),
         )
 
         return self._a_star(start, end)
@@ -241,8 +241,8 @@ class Inky(Ghost):
 
 class Clyde(Ghost):
     def _get_spawn_point(self) -> tuple[int, int]:
-        x = 1
-        y = self.config.height
+        x = 0
+        y = self.config.height - 1
 
         return (x, y)
 
