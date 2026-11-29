@@ -189,14 +189,16 @@ class Pinky(Ghost):
         pac_x, pac_y = self._get_nearest_center((pacman.x, pacman.y))
     
         if pacman.current_dir == Direction.UP:
-            end = (pac_x, pac_y - 4)
+            end = (pac_x, max(pac_y - 4, 0))
         elif pacman.current_dir == Direction.DOWN:
-            end = (pac_x, pac_y + 4)
+            end = (pac_x, min(pac_y + 4, height))
         elif pacman.current_dir == Direction.RIGHT:
-            end = (pac_x + 4, pac_y)
+            end = (min(pac_x + 4, width), pac_y)
         elif pacman.current_dir == Direction.LEFT:
-            end = (pac_x - 4, pac_y)
-        
+            end = (max(pac_x - 4) , pac_y)
+        else:
+            raise ValueError("Direction must be UP, DOWN, RIGHT or LEFT")
+
         direction = self._a_star(start, end)
 
         return direction
@@ -210,9 +212,28 @@ class Inky(Ghost):
         return (x, y)
 
     def _get_next_dir_chase(self, level: LevelState) -> Direction:
-        pacman = level.pacman
-        start = self._get_next_center()
-        end = self._get_nearest_center((pacman.x, pacman.y))
+        width = self.config.width
+        height = self.config.height
+        start = self._get_nearest_center(self.x, self.y)
+        pacman = self._get_nearest_center(level.pacman.x, level.pacman.y)
+        blinky = self._get_nearest_center(level.blinky, level.pacman.y)
+
+        if pacman.current_dir == Direction.UP:
+            pivot = (pacman.x, pacman.y - 2)
+        elif pacman.current_dir == Direction.DOWN:
+            pivot = (pacman.x, pacman.y + 2)
+        elif pacman.current_dir == Direction.RIGHT:
+            pivot = (pacman.x + 2, pacman.y)
+        elif pacman.current_dir == Direction.LEFT:
+            pivot = (pacman.x - 2, pacman.y)
+        else:
+            raise ValueError("Direction must be UP, DOWN, RIGHT or LEFT")
+
+        end = (
+            max(0, min(2 * pivot.x - blinky.x, width)),
+            max(0, min(2 * pivot.y - blinky.y, height))
+        )
+        
         direction = self._a_star(start, end)
 
         return direction
