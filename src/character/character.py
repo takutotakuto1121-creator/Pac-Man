@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from src.data.datas import LevelConfig, LevelState
 from src.data.enums import Direction
-from math import floor, sqrt
+from math import floor, sqrt, ceil
 
 class Character(ABC):
     config: LevelConfig
@@ -21,6 +21,7 @@ class Character(ABC):
         self.next_dir = Direction.RIGHT
         self.speed_multiplier = 1
         self.speed = self._get_default_speed() * self.speed_multiplier
+        self._change_current_dir = False
 
     @abstractmethod
     def update(self, dt: float, level: LevelState) -> None:
@@ -58,10 +59,8 @@ class Character(ABC):
         Args:
             dt: 1フレームで経過する秒数。単位は秒。
         """
-        self.next_dir = self.get_next_dir()
-
-        if self.next_dir == self._oppssite_to_current():
-            self.current_dir == self.next_dir
+        if self._opposite_to_current():
+            self.current_dir = self.next_dir
 
         total = self.speed * dt
         nearest = self._get_next_center()
@@ -70,6 +69,7 @@ class Character(ABC):
         self._update_position(self, distance_direction, distance_next_direction)
         if self._change_current_dir:
             self.current_dir = self.next_dir
+            self._change_current_dir = False
 
     def _opposite_to_current(self) -> bool:
         """
@@ -101,28 +101,27 @@ class Character(ABC):
         """
         現在の座標からdirectionの向きに存在する最も近いセルの中心座標を求める。
 
+        round()は引数を四捨五入する関数。
         floor()は引数の値の小数点以下を切り捨てる関数。
+        ceil()は引数の値の小数点以下を切り上げる関数。
         これを利用して最も近いセルの中心座標を求める。
 
         Returns:
             Characterのcurrent_dirの向きの最も近いセルの中心座標
         """
+        x = round(self.x, 5)
+        y = round(self.y, 5)
+
         if self.current_dir == Direction.UP:
-            x = self.x
-            y = floor(self.y)
+            return (round(x), floor(y))
         elif self.current_dir == Direction.DOWN:
-            x = self.x
-            y = floor(self.y) + 1
+            return (round(x), ceil(y))
         elif self.current_dir == Direction.LEFT:
-            x = floor(self.x)
-            y = self.y
+            return (floor(x), round(y))
         elif self.current_dir == Direction.RIGHT:
-            x = floor(self, x) + 1
-            y = self.y
+            return (ceil(x), round(y))
         else:
             raise ValueError("direction must be one of up, down, left or right.")
-
-        return (x, y)
 
     def _get_distance_to(self, nearest: tuple[int, int]) -> float:
         """
@@ -173,9 +172,10 @@ class Character(ABC):
             else:
                 return (distance, 0)
 
-    def _is_open(self, direction: Direction, pos: tuple[int, int]) -> bool:
+    def _is_open(self, direction: Direction, pos: tuple[float, float]) -> bool:
         maze = self.config.maze
-        x, y = pos
+        float_x, float_y = pos
+        x, y = int(float_x), int(float_y)
         if direction == Direction.UP:
             if maze[y][x] & 8 == 0:
                 return True
