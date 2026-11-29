@@ -64,3 +64,7 @@ update
 collision detection
 draw
 などをやるクラス
+
+なんか諸々と
+Clydeのアルゴリズムと
+諸々を明日

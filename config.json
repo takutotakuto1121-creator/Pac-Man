@@ -13,8 +13,8 @@
     "levels": [
         {
             "level": 0,
-            "width": 10,
-            "height": 10
+            "width": 25,
+            "height": 20
         },
         {
             "level": 1,

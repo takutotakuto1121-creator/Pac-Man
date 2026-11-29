@@ -14,7 +14,7 @@ GameData                    : ゲーム内のすべてのデータ
 
 from pydantic import BaseModel, model_validator, Field, ConfigDict
 from dataclasses import dataclass, field
-from src.data.enums import GameScene, Direction, CharacterName, GhostMode
+from src.data.enums import GameScene, Direction, CharacterName, GhostMode, Time
 from src.character.character import Character
 from src.character.pacman import PacMan
 from src.character.ghosts import Blinky, Pinky, Inky, Clyde
@@ -93,8 +93,11 @@ class LevelState:
     """
     characters: list[Character]
     pacgums: list[Character]
-    eat_count: int
+    ghost_mode: GhostMode
+    scatter_time_left : float
+    chase_time_left: float
     eaten_time_left: float
+    frighten_time_left: float
     house_time_left: float
     game_time_left: float
     current_keys: pg.key.ScancodeWrapper | None
@@ -144,8 +147,11 @@ class GameData:
         config = self.config.levels[level]
         characters = self._get_characters(config)
         pacgums = self._get_pacgums(config)
-        eat_count = 0
+        ghost_mode = GhostMode.CHASE
+        scatter_time_left = Time.SCATTER
+        chase_time_lefft = 0
         eaten_time_left = 0
+        frighten_time_left = 0
         house_time_left = 0
         game_time_left = self.config.setting.level_max_time
         current_keys = None
@@ -153,8 +159,11 @@ class GameData:
         return LevelState(
             characters=characters,
             pacgums=pacgums,
-            eat_count=eat_count,
+            ghost_mode=ghost_mode,
+            scatter_time_left=scatter_time_left,
+            chase_time_left=chase_time_lefft,
             eaten_time_left=eaten_time_left,
+            frighten_time_left=frighten_time_left,
             house_time_left=house_time_left,
             game_time_left=game_time_left,
             current_keys=current_keys
@@ -170,4 +179,5 @@ class GameData:
         return characters
 
     def _get_pacgums(self, config: LevelConfig) -> list[Character]:
+        num = self.config.setting.pacgum
         return [PacGum(0, 0, config)]

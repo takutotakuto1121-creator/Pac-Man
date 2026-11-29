@@ -18,10 +18,10 @@ class PacMan(Character):
         return (x, y)
 
     def _get_default_speed(self) -> int:
-        return Speed.PACMAN
+        return Speed.PACMAN_NORMAL
 
     def _get_next_dir(self, level: LevelState) -> Direction:
-        keys = level.current_key
+        keys = level.current_keys
 
         if keys is None:
             return Direction.RIGHT

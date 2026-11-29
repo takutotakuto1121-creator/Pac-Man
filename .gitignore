@@ -8,3 +8,4 @@ mazegenerator-2.1.0.dist-info
 __pycache__
 .mypy_cache
 */.mypy_cache
+src/__main__.py

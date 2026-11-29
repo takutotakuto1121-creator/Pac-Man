@@ -14,7 +14,6 @@ class Character(ABC):
     y: float
     current_dir: Direction
     next_dir: Direction
-    speed_multiplier: float
     speed: float
 
     def __init__(self, config: LevelConfig) -> None:
@@ -23,8 +22,7 @@ class Character(ABC):
         self.x, self.y = self.spawn
         self.current_dir = Direction.RIGHT
         self.next_dir = Direction.RIGHT
-        self.speed_multiplier = 1
-        self.speed = self._get_default_speed() * self.speed_multiplier
+        self.speed = self._get_default_speed()
         self._change_current_dir = False
 
     @abstractmethod
@@ -181,16 +179,16 @@ class Character(ABC):
         float_x, float_y = pos
         x, y = int(float_x), int(float_y)
         if direction == Direction.UP:
-            if maze[y][x] & 8 == 0:
+            if maze[y][x] & 1 == 0:
                 return True
         elif direction == Direction.DOWN:
-            if maze[y][x] & 2 == 0:
-                return True
-        elif direction == Direction.RIGHT:
             if maze[y][x] & 4 == 0:
                 return True
+        elif direction == Direction.RIGHT:
+            if maze[y][x] & 2 == 0:
+                return True
         elif direction == Direction.LEFT:
-            if maze[y][x] & 1 == 0:
+            if maze[y][x] & 8 == 0:
                 return True
         else:
             raise ValueError("direction must be one of up, down, left or right.")

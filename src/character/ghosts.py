@@ -7,37 +7,34 @@ import random
 from abc import abstractmethod
 
 if TYPE_CHECKING:
-    from src.data.datas import LevelConfig, LevelState
+    from src.data.datas import LevelState
 
 
 class Ghost(Character):
-    mode: GhostMode
-
-    def __init__(self, config: LevelConfig) -> None:
-        super().__init__(config)
-        self.mode = GhostMode.SCATTER
-
     @abstractmethod
     def _get_next_dir_chase(self, level: LevelState) -> Direction:
         ...
 
     def update(self, dt: float, level: LevelState) -> None:
-        self.next_dir = self._get_next_dir(level)
+        next_dir = self._get_next_dir(level)
+        if next_dir is not None:
+            self.next_dir = next_dir
         self._move(dt)
 
     def _get_default_speed(self):
         return Speed.GHOST_NORMAL
 
     def _get_next_dir(self, level: LevelState) -> Direction:
-        if self.mode == GhostMode.SCATTER:
+        mode = level.ghost_mode
+        if mode == GhostMode.SCATTER:
             return self._get_next_dir_scatter()
-        elif self.mode == GhostMode.CHASE:
+        elif mode == GhostMode.CHASE:
             return self._get_next_dir_chase(level)
-        elif self.mode == GhostMode.FRIGHTEN:
+        elif mode == GhostMode.FRIGHTEN:
             return self._get_next_dir_frighten()
-        elif self.mode == GhostMode.EATEN:
+        elif mode == GhostMode.EATEN:
             return self._get_next_dir_eaten()
-        elif self.mode == GhostMode.HOUSE:
+        elif mode == GhostMode.HOUSE:
             return self._get_next_dir_frighten()
 
     def _get_nearest_center(self, pos: tuple[float, float]) -> tuple[int, int]:
@@ -96,13 +93,13 @@ class Ghost(Character):
         neighbors = []
         x, y = cell
 
-        if maze[y][x] & 8 == 0:
-            neighbors.append((x, y - 1))
-        if maze[y][x] & 4 == 0:
-            neighbors.append((x + 1, y))
-        if maze[y][x] & 2 == 0:
-            neighbors.append((x, y + 1))
         if maze[y][x] & 1 == 0:
+            neighbors.append((x, y - 1))
+        if maze[y][x] & 2 == 0:
+            neighbors.append((x + 1, y))
+        if maze[y][x] & 4 == 0:
+            neighbors.append((x, y + 1))
+        if maze[y][x] & 8 == 0:
             neighbors.append((x - 1, y))
 
         return neighbors

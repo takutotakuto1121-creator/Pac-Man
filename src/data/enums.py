@@ -56,12 +56,26 @@ class GhostMode(Enum):
     HOUSE = auto()
 
 
-class Speed(int, Enum):
+MULTIPIER = 0.3
+
+
+class Speed(float, Enum):
     """
     キャラクターの各状態のスピードを列挙
     """
-    PACMAN = 13
-    GHOST_NORMAL = 9
-    GHOST_EATEN = 5
-    GHOST_HOUSE = 32
-    PACGUM = 0
+    PACMAN_NORMAL = 13 * MULTIPIER
+    PACMAN_HIGH = 16 * MULTIPIER
+    GHOST_NORMAL = 9 * MULTIPIER
+    GHOST_EATEN = 5 * MULTIPIER
+    GHOST_HOUSE = 32 * MULTIPIER
+    PACGUM = 0 * MULTIPIER
+
+
+class Time(float, Enum):
+    SCATTER = 8.0
+    CHASE = 20.0
+    FRIGHTEN = 6.0
+    EATEN = 1.0
+    HOUSE = 3.0
+
+
