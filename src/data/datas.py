@@ -116,27 +116,6 @@ class LevelState:
                 return character
         raise ValueError("levelstate doesn't have blinky instance.")
 
-    @property
-    def pinky(self) -> Pinky:
-        for character in self.characters:
-            if isinstance(character, Pinky):
-                return character
-        raise ValueError("levelstate doesn't have blinky instance.")
-
-    @property
-    def inky(self) -> Pinky:
-        for character in self.characters:
-            if isinstance(character, Inky):
-                return character
-        raise ValueError("levelstate doesn't have blinky instance.")
-
-    @property
-    def clyde(self) -> Pinky:
-        for character in self.characters:
-            if isinstance(character, Clyde):
-                return character
-        raise ValueError("levelstate doesn't have blinky instance.")
-
 
 class GameData:
     """
