@@ -42,8 +42,8 @@ class WindowConfig(BaseModel):
     pygameで作成するwindowに関するデータを格納するデータクラス
     """
     model_config = ConfigDict(frozen=True)
-    width: int = Field(default=800, ge=400, le=1600)
-    height: int = Field(default=600, ge=300, le=1200)
+    width: int = Field(default=1600, ge=400, le=2000)
+    height: int = Field(default=1200, ge=300, le=1500)
     fps: int = Field(default=60, ge=30, le=120)
 
 
@@ -113,6 +113,27 @@ class LevelState:
     def blinky(self) -> Blinky:
         for character in self.characters:
             if isinstance(character, Blinky):
+                return character
+        raise ValueError("levelstate doesn't have blinky instance.")
+
+    @property
+    def pinky(self) -> Pinky:
+        for character in self.characters:
+            if isinstance(character, Pinky):
+                return character
+        raise ValueError("levelstate doesn't have blinky instance.")
+
+    @property
+    def inky(self) -> Pinky:
+        for character in self.characters:
+            if isinstance(character, Inky):
+                return character
+        raise ValueError("levelstate doesn't have blinky instance.")
+
+    @property
+    def clyde(self) -> Pinky:
+        for character in self.characters:
+            if isinstance(character, Clyde):
                 return character
         raise ValueError("levelstate doesn't have blinky instance.")
 

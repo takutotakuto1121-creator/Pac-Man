@@ -17,6 +17,9 @@ $(VENV):
 install: $(VENV)
 	$(PIP) install -r requirements.txt
 
+activate: install
+	source $(BIN)/activate
+
 run: install
 	$(PYTHON) pac-man.py config.json
 
