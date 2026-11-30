@@ -42,8 +42,8 @@ class WindowConfig(BaseModel):
     pygameで作成するwindowに関するデータを格納するデータクラス
     """
     model_config = ConfigDict(frozen=True)
-    width: int = Field(default=1600, ge=400, le=2000)
-    height: int = Field(default=1200, ge=300, le=1500)
+    width: int = Field(default=800, ge=400, le=2000)
+    height: int = Field(default=600, ge=300, le=1500)
     fps: int = Field(default=60, ge=30, le=120)
 
 
@@ -148,8 +148,8 @@ class GameData:
         characters = self._get_characters(config)
         pacgums = self._get_pacgums(config)
         ghost_mode = GhostMode.CHASE
-        scatter_time_left = Time.SCATTER
-        chase_time_lefft = 0
+        scatter_time_left = 0
+        chase_time_lefft = Time.CHASE
         eaten_time_left = 0
         frighten_time_left = 0
         house_time_left = 0
@@ -180,4 +180,4 @@ class GameData:
 
     def _get_pacgums(self, config: LevelConfig) -> list[Character]:
         num = self.config.setting.pacgum
-        return [PacGum(0, 0, config)]
+        return [SuperPacGum(0, 0, config), PacGum(1, 1, config)]

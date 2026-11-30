@@ -1,9 +1,15 @@
 from src.data.datas import GameData
-from src.data.enums import GhostMode, Time, GameScene
+from src.data.enums import GhostMode, Time, GameScene, Direction
+from src.character.character import Character
 from src.character.pacman import PacMan
 from src.character.pacgums import PacGum, SuperPacGum
 from src.character.ghosts import Ghost
 import pygame as pg
+
+MAX_DT = 0.1
+HIT_PACGUM = 0.5
+HIT_GHOST = 0.5
+
 
 class Level:
     def __init__(self, data: GameData) -> None:
@@ -11,16 +17,25 @@ class Level:
         self._clock = pg.time.Clock()
 
     def update(self) -> None:
-        """
-        各フレームでこれを呼び出すとキャラとかパックガムとかの情報が全部更新される
-        """
         dt = self._clock.tick(self.data.config.window.fps) / 1000
+        dt = min(dt, MAX_DT)
+        if self.data.scene != GameScene.GAME:
+            return
+
         for character in self.data.level.characters:
             character.update(dt, self.data.level)
-        # self._detect_collision()
-        # あと残りタイム
-        # self._update_time_lefts()
-        # 上位更新
+
+        self._eat_pacgums()
+        if self._all_pacgums_eaten():
+            self._clear_level()
+            return
+
+        self._hit_ghosts()
+        if self.data.scene != GameScene.GAME:
+            return
+
+        self._update_ghost_mode(dt)
+        self._update_game_time(dt)
 
     def draw(self) -> None:
         """
@@ -28,49 +43,147 @@ class Level:
         """
         ...
 
-    # def _detect_collision(self) -> None:
-    #     # ------pacgumとpacmanの衝突を検知--------
-    #     pacman = self.data.level.pacman
-    #     pacgums = self.data.level.pacgums
-    #     coll_pacgum = 0.5 # フロントも完成したらそれみていじる
-    #     coll_super_pacgum = 0.6
-    #     for pacgum in pacgums:
-    #         if isinstance(pacgum, PacGum):
-    #             if abs(pacman.x - pacgum.x) < coll_pacgum or abs(pacman.y - pacgum.y) < coll_pacgum:
-    #                 pacgum.exit = False
-    #                 self.data.session.score += self.data.config.setting.points_per_pacgum
-    #         elif isinstance(pacgum, SuperPacGum):
-    #             if abs(pacman.x - pacgum.x) < coll_super_pacgum or abs(pacman.y - pacgum.y) < coll_super_pacgum:
-    #                 pacgum.exit = False
-    #                 self.data.level.ghost_mode = GhostMode.FRIGHTEN
-    #                 self.data.level.frighten_time_left = Time.FRIGHTEN
-    #                 if self.data.level.chase_time_left:
-    #                     self.data.level.chase_time_left = 0
-    #                 elif self.data.level.scatter_time_left:
-    #                     self.data.level.scatter_time_left = 0
-    #                 self.data.session.score += self.data.config.setting.points_per_pacgum
-    #     # -----------------------------------------
+    def start_next_level(self) -> None:
+        next_level = self.data.session.level + 1
+        if next_level >= len(self.data.config.levels):
+            self.data.scene = GameScene.GAME_CLEAR
+            return
 
-    #     # -------ghostとpacmanの衝突を検知-----------
-    #     characters = self.data.level.characters
-    #     level = self.data.level
-    #     conifg = self.data.config
-    #     coll_ghost = 0.5
-    #     for character in characters:
-    #         if isinstance(character, PacMan):
-    #             pass
-    #         elif isinstance(character, Ghost):
-    #             if abs(pacman.x - character.x) or abs(pacman.y - character.y):
-    #                 if level.ghost_mode == GhostMode.SCATTER or GhostMode.CHASE:
-    #                     self.data.session.lives_left -= 1
-    #                     if self.data.session.lives_left == 0:
-    #                         self.data.scene = GameScene.GAME_OVER
-    #                     self.data.level.ghost_mode = GhostMOde.SCATTER
-    #                 if level.ghost_mode == GhostMode.FRIGHTEN:
-    #                     self.data.lvel.ghost_mode = GhostMode.EATEN
-    #                     self.data.session.score += config.setting.points_per_ghost
-    #         else:
-    #             raise ValueError
-    #     # ------------------------------------------
+        self.data.session.level = next_level
+        self.data.level = self.data.reset_level_as(next_level)
+        self.data.scene = GameScene.GAME
 
-    # def _update_time_lefts(self) -> None:
+    def _eat_pacgums(self) -> None:
+        pacman = self.data.level.pacman
+        setting = self.data.config.setting
+
+        for pacgum in self.data.level.pacgums:
+            if pacgum.exit and self._is_hit(pacman, pacgum, HIT_PACGUM):
+                pacgum.exit = False
+                if isinstance(pacgum, SuperPacGum):
+                    self.data.session.score += setting.points_per_super_pacgum
+                    self._frighten_ghosts()
+                else:
+                    self.data.session.score += setting.points_per_pacgum
+
+    def _all_pacgums_eaten(self) -> bool:
+        for pacgum in self.data.level.pacgums:
+            if pacgum.exit:
+                return False
+        return True
+
+    def _clear_level(self) -> None:
+        if self.data.session.level + 1 >= len(self.data.config.levels):
+            self.data.scene = GameScene.GAME_CLEAR
+        else:
+            self.data.scene = GameScene.LEVEL_CLEARE
+
+    def _hit_ghosts(self) -> None:
+        level = self.data.level
+        pacman = level.pacman
+
+        for character in level.characters:
+            if isinstance(character, PacMan):
+                continue
+            elif self._is_hit(pacman, character, HIT_GHOST):
+                if level.ghost_mode == GhostMode.FRIGHTEN:
+                    self.data.session.score += (
+                        self.data.config.setting.points_per_ghost
+                    )
+                    self._respawn(character)
+                elif level.ghost_mode == GhostMode.EATEN:
+                    continue
+                else:
+                    self._lose_life()
+                    return
+
+    def _frighten_ghosts(self) -> None:
+        level = self.data.level
+        level.ghost_mode = GhostMode.FRIGHTEN
+        level.frighten_time_left = Time.FRIGHTEN
+
+    def _update_ghost_mode(self, dt: float) -> None:
+        level = self.data.level
+        mode = level.ghost_mode
+
+        if mode == GhostMode.SCATTER:
+            level.scatter_time_left -= dt
+            if level.scatter_time_left <= 0:
+                self._set_chase()
+        elif mode == GhostMode.CHASE:
+            level.chase_time_left -= dt
+            if level.chase_time_left <= 0:
+                self._set_scatter()
+        elif mode == GhostMode.FRIGHTEN:
+            level.frighten_time_left -= dt
+            if level.frighten_time_left <= 0:
+                level.frighten_time_left = 0
+                self._resume_mode()
+        elif mode == GhostMode.EATEN:
+            level.eaten_time_left -= dt
+            if level.eaten_time_left <= 0:
+                level.eaten_time_left = 0
+                self._resume_mode()
+        elif mode == GhostMode.HOUSE:
+            level.house_time_left -= dt
+            if level.house_time_left <= 0:
+                level.house_time_left = 0
+                self._set_scatter()
+
+    def _set_scatter(self) -> None:
+        level = self.data.level
+        level.ghost_mode = GhostMode.SCATTER
+        level.scatter_time_left = Time.SCATTER
+        level.chase_time_left = 0
+
+    def _set_chase(self) -> None:
+        level = self.data.level
+        level.ghost_mode = GhostMode.CHASE
+        level.chase_time_left = Time.CHASE
+        level.scatter_time_left = 0
+
+    def _resume_mode(self) -> None:
+        level = self.data.level
+        if level.chase_time_left > 0:
+            level.ghost_mode = GhostMode.CHASE
+        elif level.scatter_time_left > 0:
+            level.ghost_mode = GhostMode.SCATTER
+        else:
+            self._set_scatter()
+
+    def _update_game_time(self, dt: float) -> None:
+        level = self.data.level
+        level.game_time_left -= dt
+        if level.game_time_left > 0:
+            return
+
+        level.game_time_left = self.data.config.setting.level_max_time
+        self._lose_life()
+
+    def _lose_life(self) -> None:
+        session = self.data.session
+        session.lives_left -= 1
+        if session.lives_left <= 0:
+            session.lives_left = 0
+            self.data.scene = GameScene.GAME_OVER
+            return
+
+        for character in self.data.level.characters:
+            self._respawn(character)
+
+        level = self.data.level
+        level.frighten_time_left = 0
+        level.eaten_time_left = 0
+        level.house_time_left = 0
+        self._set_chase()
+
+    @staticmethod
+    def _is_hit(a: Character, b: Character, distance: float) -> bool:
+        return abs(a.x - b.x) < distance and abs(a.y - b.y) < distance
+
+    @staticmethod
+    def _respawn(character: Character) -> None:
+        character.x, character.y = character.spawn
+        character.current_dir = Direction.RIGHT
+        character.next_dir = Direction.RIGHT
+        
