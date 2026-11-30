@@ -1,7 +1,7 @@
 .DS_Store
 *.pdf
 *.zip
-.venv
+.venv/
 mazegenerator
 mazegenerator-2.1.0.dist-info
 */__pycache__
