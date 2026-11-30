@@ -2,13 +2,14 @@ import sys
 import pygame as pg
 from mazegenerator import MazeGenerator
 from maze import draw_walls
+from src.data.enums import GameScene
 
 
 def play_game(
     WIDTH: int = 800,
     HEIGHT: int = 600,
     screen: pg.Surface | None = None,
-) -> bool:
+) -> GameScene:
     if screen is None:
         pg.init()
         screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -38,16 +39,16 @@ def play_game(
                 sys.exit()
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_RETURN:
-                    return True   # EnterでGAME CLEAR
+                    return GameScene.GAME_CLEAR  # EnterでGAME CLEAR
                 if event.key == pg.K_ESCAPE:
-                    return False  # ESCでGAME OVER
+                    return GameScene.GAME_OVER   # ESCでGAME OVER
 
         screen.fill((0, 0, 0))
         draw_walls(screen, mg.maze, TILE)
 
         pg.display.update()
         clock.tick(60)
-    return False
+    return GameScene.GAME_OVER
 
 
 if __name__ == "__main__":

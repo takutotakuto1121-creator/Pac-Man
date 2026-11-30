@@ -1,5 +1,6 @@
 import pygame as pg
 import sys
+from src.data.enums import GameScene
 
 
 def menu_end(
@@ -7,7 +8,7 @@ def menu_end(
     HEIGHT: int,
     win: bool,
     screen: pg.Surface | None = None,
-) -> None:
+) -> GameScene:
     # winが１以外ならゲームオーバーの処理
     if screen is None:
         pg.init()
@@ -83,4 +84,5 @@ def menu_end(
             screen.blit(back2, back2_spot)
             pg.display.update()
             pg.time.wait(4000)
-            run = False
+            return GameScene.MENU
+    return GameScene.MENU
