@@ -1,7 +1,7 @@
 import pygame as pg
 from src.menu.menu_start import menu_start
 from src.menu.menu_end import menu_end
-from play_game import play_game
+from src.game.play_game import play_game
 
 
 def main() -> None:

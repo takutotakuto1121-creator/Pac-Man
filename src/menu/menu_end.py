@@ -63,6 +63,7 @@ def menu_end(
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_RETURN:
                     confirmed_name = name
+                    break
                 elif event.key == pg.K_BACKSPACE:
                     name = name[:-1]
                 elif event.key == pg.K_SPACE:
@@ -70,5 +71,16 @@ def menu_end(
                 else:
                     if len(name) < 10 and (event.unicode.isalnum()):
                         name += event.unicode
-
         pg.display.update()
+
+        if confirmed_name:
+            BACK_COL = (255, 255, 255)
+            back = font.render("Score saved!", True, BACK_COL)
+            back2 = font.render("Back to title...", True, BACK_COL)
+            back_spot = back.get_rect(center=(WIDTH / 2, HEIGHT / 2 + 140))
+            back2_spot = back2.get_rect(center=(WIDTH / 2, HEIGHT / 2 + 200))
+            screen.blit(back, back_spot)
+            screen.blit(back2, back2_spot)
+            pg.display.update()
+            pg.time.wait(4000)
+            run = False
