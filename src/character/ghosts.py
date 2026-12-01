@@ -137,16 +137,44 @@ class Ghost(Character):
         next = int(org_x), int(org_y)
 
         candidates = []
-        if self._is_open(Direction.UP, next):
+        if self._is_open(Direction.UP, next) and not self._is_opposite(Direction.UP):
             candidates.append(Direction.UP)
-        if self._is_open(Direction.DOWN, next):
+        if self._is_open(Direction.DOWN, next) and not self._is_opposite(Direction.DOWN):
             candidates.append(Direction.DOWN)
-        if self._is_open(Direction.RIGHT, next):
+        if self._is_open(Direction.RIGHT, next) and not self._is_opposite(Direction.RIGHT):
             candidates.append(Direction.RIGHT)
-        if self._is_open(Direction.LEFT, next):
+        if self._is_open(Direction.LEFT, next) and not self._is_opposite(Direction.LEFT):
             candidates.append(Direction.LEFT)
 
+        if not candidates:
+            # 行き止まりなので、来た方向(逆向き)に戻る
+            for direction in (Direction.UP, Direction.DOWN, Direction.RIGHT, Direction.LEFT):
+                if self._is_opposite(direction):
+                    return direction
+
         return random.choice(candidates)
+
+    def _is_opposite(self, direction: Direction) -> bool:
+        """
+        directionがゴーストの今の方角(current_dir)の真逆(180度回転)かを判定する。
+
+        Args:
+            direction: 判定する方角
+
+        Returns:
+            真逆ならTrue
+            そうでなければFalse
+        """
+        if self.current_dir == Direction.UP:
+            return direction == Direction.DOWN
+        elif self.current_dir == Direction.DOWN:
+            return direction == Direction.UP
+        elif self.current_dir == Direction.LEFT:
+            return direction == Direction.RIGHT
+        elif self.current_dir == Direction.RIGHT:
+            return direction == Direction.LEFT
+        else:
+            raise ValueError("direction must be one of up, down, left or right.")
 
     def _get_next_dir_eaten(self) -> Direction:
         org_next = self._get_next_center()
@@ -213,7 +241,7 @@ class Inky(Ghost):
         return (x, y)
 
     def _get_next_dir_chase(self, level: LevelState) -> Direction:
-        start = self._get_nearest_center((self.x, self.y))
+        start = self._get_next_center()
         pac_x, pac_y = self._get_nearest_center((level.pacman.x, level.pacman.y))
         blinky_x, blinky_y = self._get_nearest_center((level.blinky.x, level.blinky.y))
 
