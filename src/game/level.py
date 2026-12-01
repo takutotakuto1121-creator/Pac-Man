@@ -86,12 +86,12 @@ class Level:
             if isinstance(character, PacMan):
                 continue
             elif self._is_hit(pacman, character, HIT_GHOST):
-                if level.ghost_mode == GhostMode.FRIGHTEN:
+                if character.mode == GhostMode.FRIGHTEN:
                     self.data.session.score += (
                         self.data.config.setting.points_per_ghost
                     )
-                    self._respawn(character)
-                elif level.ghost_mode == GhostMode.EATEN:
+                    character.mode = GhostMode.EATEN
+                elif character.mode == GhostMode.EATEN:
                     continue
                 else:
                     self._lose_life()
@@ -100,6 +100,7 @@ class Level:
     def _frighten_ghosts(self) -> None:
         level = self.data.level
         level.ghost_mode = GhostMode.FRIGHTEN
+        self._set_ghosts_mode(GhostMode.FRIGHTEN)
         level.frighten_time_left = Time.FRIGHTEN
 
     def _update_ghost_mode(self, dt: float) -> None:
@@ -133,12 +134,14 @@ class Level:
     def _set_scatter(self) -> None:
         level = self.data.level
         level.ghost_mode = GhostMode.SCATTER
+        self._set_ghosts_mode(GhostMode.SCATTER)
         level.scatter_time_left = Time.SCATTER
         level.chase_time_left = 0
 
     def _set_chase(self) -> None:
         level = self.data.level
         level.ghost_mode = GhostMode.CHASE
+        self._set_ghosts_mode(GhostMode.CHASE)
         level.chase_time_left = Time.CHASE
         level.scatter_time_left = 0
 
@@ -146,10 +149,17 @@ class Level:
         level = self.data.level
         if level.chase_time_left > 0:
             level.ghost_mode = GhostMode.CHASE
+            self._set_ghosts_mode(GhostMode.CHASE)
         elif level.scatter_time_left > 0:
             level.ghost_mode = GhostMode.SCATTER
+            self._set_ghosts_mode(GhostMode.SCATTER)
         else:
             self._set_scatter()
+
+    def _set_ghosts_mode(self, mode: GhostMode) -> None:
+        for character in self.data.level.characters:
+            if isinstance(character, Ghost) and character.mode != GhostMode.EATEN:
+                character.mode = mode
 
     def _update_game_time(self, dt: float) -> None:
         level = self.data.level

@@ -144,8 +144,8 @@ class GameData:
             level=level
         )
 
-    def reset_level_as(self, level: int) -> LevelState:
-        config = self.config.levels[level]
+    def reset_level_as(self, level_index: int) -> LevelState:
+        config = self.config.levels[level_index]
         characters = self._get_characters(config)
         pacgums = self._get_pacgums(config)
         ghost_mode = GhostMode.CHASE

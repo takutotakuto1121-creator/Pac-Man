@@ -7,15 +7,23 @@ import random
 from abc import abstractmethod
 
 if TYPE_CHECKING:
-    from src.data.datas import LevelState
+    from src.data.datas import LevelConfig, LevelState
 
 
 class Ghost(Character):
+    mode: GhostMode
+
+    def __init__(self, config: LevelConfig) -> None:
+        super().__init__(config)
+        self.mode = GhostMode.CHASE
+
     @abstractmethod
     def _get_next_dir_chase(self, level: LevelState) -> Direction:
         ...
 
     def update(self, dt: float, level: LevelState) -> None:
+        if self.mode == GhostMode.EATEN and self._is_at_spawn():
+            self.mode = level.ghost_mode
         next_dir = self._get_next_dir(level)
         if next_dir is not None:
             self.next_dir = next_dir
@@ -25,7 +33,7 @@ class Ghost(Character):
         return Speed.GHOST_NORMAL
 
     def _get_next_dir(self, level: LevelState) -> Direction:
-        mode = level.ghost_mode
+        mode = self.mode
         if mode == GhostMode.SCATTER:
             return self._get_next_dir_scatter()
         elif mode == GhostMode.CHASE:
@@ -180,11 +188,21 @@ class Ghost(Character):
         org_next = self._get_next_center()
         org_x, org_y = org_next
         next = int(org_x), int(org_y)
-    
-        x = self.config.width // 2
-        y = self.config.height // 2
 
-        return self._a_star(next, (x, y))
+        return self._a_star(next, self.spawn)
+
+    def _is_at_spawn(self) -> bool:
+        """
+        ゴーストが自分のスポーン地点のセルにいるかを判定する。
+
+        座標は小数で動くため、ちょうどスポーン地点の座標に止まるとは限らない。
+        そこで、今の座標に最も近いセルの中心がスポーン地点かどうかで判定する。
+
+        Returns:
+            スポーン地点のセルにいればTrue
+            そうでなければFalse
+        """
+        return self._get_nearest_center((self.x, self.y)) == self.spawn
         
 
 class Blinky(Ghost):
