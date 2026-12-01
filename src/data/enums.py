@@ -56,7 +56,7 @@ class GhostMode(Enum):
     HOUSE = auto()
 
 
-MULTIPIER = 0.3
+MULTIPIER = 0.4
 
 
 class Speed(float, Enum):

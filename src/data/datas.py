@@ -20,6 +20,7 @@ from src.character.pacman import PacMan
 from src.character.ghosts import Blinky, Pinky, Inky, Clyde
 from src.character.pacgums import PacGum, SuperPacGum
 import pygame as pg
+import random
 
 
 class JsonConfig(BaseModel):
@@ -179,5 +180,125 @@ class GameData:
         return characters
 
     def _get_pacgums(self, config: LevelConfig) -> list[Character]:
+        width = config.width
+        height = config.height
+        block_42 = self._get_block_42(config)
         num = self.config.setting.pacgum
-        return [SuperPacGum(0, 0, config), PacGum(1, 1, config)]
+        num = min(height * width - 4 - len(block_42), num) # 四隅と42ブロックには置けない
+
+        pacgums = [
+            SuperPacGum(0, 0, config),
+            SuperPacGum(width - 1, 0, config),
+            SuperPacGum(width - 1, height - 1, config),
+            SuperPacGum(0, height - 1, config)
+        ]
+
+        num_center = min(9, num) # 9個の塊を作る   
+        centers, i = self._get_centers(num_center, block_42, config)
+        pacgums += centers
+        num -= i
+
+        return self._spread_pacgums(num, pacgums, centers, config)
+
+
+    def _get_centers(self, num: int, block_42: list[tuple[int, int]], config: LevelConfig) -> tuple[list[PacGum], int]:
+        width = config.width
+        height = config.height
+
+        candidates = [
+            # 上段
+            ((width // 3 - 1) // 2, (height // 3 - 1) // 2),
+            ((width // 3 - 1) // 2 + width // 3, (height // 3 - 1) // 2),
+            ((width // 3 - 1) // 2 + 2 * (width // 3), (height // 3 - 1) // 2),
+            # 中段
+            ((width // 3 - 1) // 2, (height // 3 - 1) // 2 + height // 3),
+            ((width // 3 - 1) // 2 + width // 3, (height // 3 - 1) // 2 + height // 3),
+            ((width // 3 - 1) // 2 + 2 * (width // 3), (height // 3 - 1) // 2 + height // 3),
+            # 下段
+            ((width // 3 - 1) // 2, (height // 3 - 1) // 2 + 2 * (height // 3)),
+            ((width // 3 - 1) // 2 + width // 3, (height // 3 - 1) // 2 + 2 * (height // 3)),
+            ((width // 3 - 1) // 2 + 2 * (width // 3), (height // 3 - 1) // 2 + 2 * (height // 3)),
+        ]
+
+        result = []
+        i = 0
+        for candidate in candidates:
+            if candidate in block_42:
+                pass
+            else:
+                x, y = candidate
+                result.append(PacGum(x, y, config))
+                i += 1
+            if i == num:
+                break
+
+        return (result, i)
+
+    def _get_block_42(self, config: LevelConfig) -> list[tuple[int, int]]:
+        width = config.width
+        height = config.height
+        ft_small = [[1, 0, 0, 0, 1, 1, 1],
+                    [1, 0, 0, 0, 0, 0, 1],
+                    [1, 1, 1, 0, 1, 1, 1],
+                    [0, 0, 1, 0, 1, 0, 0],
+                    [0, 0, 1, 0, 1, 1, 1]
+                    ]
+        if len(ft_small) * 2 > height or len(ft_small[0]) * 2 > width:
+            return []
+        posy = int((height - len(ft_small)) / 2)
+        posx = int((width - len(ft_small[0])) / 2)
+
+        block_42 = []
+        for y in range(len(ft_small)):
+            for x in range(len(ft_small[0])):
+                if ft_small[y][x] == 1:
+                    block_42.append((posx + x, posy + y))
+
+        return block_42
+
+    def _spread_pacgums(self, num: int, pacgums: list[Character], centers: list[Character], config: LevelConfig) -> list[Character]:
+        growable = centers
+        
+        while num and growable:
+            current = random.choice(growable)
+            neighbors = self._get_empty_neighbors(current, pacgums, config)
+            if not neighbors:
+                continue
+
+            x, y = random.choice(neighbors)
+            new = PacGum(x, y, config)
+            pacgums.append(new)
+            growable.append(new)
+            num -= 1
+
+        return pacgums
+
+    def _get_empty_neighbors(self, pacgum: Character, pacgums: list[Character], config: LevelConfig) -> list[tuple[int, int]]:
+        maze = config.maze
+        neighbors = []
+        x, y = int(pacgum.x), int(pacgum.y)
+
+        if maze[y][x] & 1 == 0:
+            neighbors.append((x, y - 1))
+        if maze[y][x] & 2 == 0:
+            neighbors.append((x + 1, y))
+        if maze[y][x] & 4 == 0:
+            neighbors.append((x, y + 1))
+        if maze[y][x] & 8 == 0:
+            neighbors.append((x - 1, y))
+
+        result = []
+        for neighbor in neighbors:
+            if self._is_pacgum(neighbor, pacgums):
+                pass
+            else:
+                result.append(neighbor)
+
+        return result
+
+    def _is_pacgum(self, cell: tuple[int, int], pacgums: list[Character]) -> bool:
+        for pacgum in pacgums:
+            if (int(pacgum.x), int(pacgum.y)) == cell:
+                return True
+
+        return False
