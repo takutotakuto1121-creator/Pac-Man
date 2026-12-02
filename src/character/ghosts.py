@@ -296,7 +296,8 @@ class Clyde(Ghost):
     def _get_next_dir_chase(self, level: LevelState) -> Direction:
         pacman = level.pacman
         start = self._get_next_center()
-        end = self._get_nearest_center((pacman.x, pacman.y))
-        direction = self._a_star(start, end)
-
-        return direction
+        if (self.x - pacman.x) ** 2 + (self.y - pacman.y) ** 2 >= 64:
+            end = self._get_nearest_center((pacman.x, pacman.y))
+            return self._a_star(start, end)
+        else:
+            return self._get_next_dir_scatter()
