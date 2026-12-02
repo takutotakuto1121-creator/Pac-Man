@@ -39,8 +39,8 @@ fclean:clean
 
 lint:install
 	$(FLAKE8) --exclude=$(VENV) .
-	$(MYPY) $(FLAGS) . --exclude $(VENV)
+	$(MYPY) $(FLAGS) --exclude $(VENV) .
 
 lint-strict: install
 	$(FLAKE8) --exclude=$(VENV) .
-	$(MYPY) --strict . --exclude $(VENV)
+	$(MYPY) --strict --exclude $(VENV) .

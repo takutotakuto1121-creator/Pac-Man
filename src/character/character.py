@@ -1,3 +1,9 @@
+"""
+ゲームに登場するキャラクターの基底クラスを定義するモジュール。
+
+Character : パックマン・ゴースト・パックガムに共通する座標と移動の処理を持つ抽象クラス
+"""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
@@ -7,7 +13,24 @@ from math import floor, sqrt, ceil
 if TYPE_CHECKING:
     from src.data.datas import LevelConfig, LevelState
 
+
 class Character(ABC):
+    """
+    迷路上を移動するキャラクターの抽象基底クラス。
+
+    座標の単位はセルで、セルの中心が整数の座標になる。
+    サブクラスはupdate()、_get_spawn_point()、_get_speed()、
+    _get_next_dir()を実装する。
+
+    Attributes:
+        config: キャラクターがいるレベルの設定(迷路の情報を含む)
+        spawn: スポーン地点のセルの座標
+        x: 現在のx座標
+        y: 現在のy座標
+        current_dir: 今進んでいる方角
+        next_dir: 次に進みたい方角
+    """
+
     config: LevelConfig
     spawn: tuple[int, int]
     x: float
@@ -16,6 +39,14 @@ class Character(ABC):
     next_dir: Direction
 
     def __init__(self, config: LevelConfig) -> None:
+        """
+        スポーン地点を求め、キャラクターをそこに置く。
+
+        向きは最初は右にする。
+
+        Args:
+            config: キャラクターがいるレベルの設定
+        """
         self.config = config
         self.spawn = self._get_spawn_point()
         self.x, self.y = self.spawn
@@ -25,18 +56,49 @@ class Character(ABC):
 
     @abstractmethod
     def update(self, dt: float, level: LevelState) -> None:
+        """
+        1フレーム分、キャラクターの状態を更新する。
+
+        Args:
+            dt: 1フレームで経過する秒数。単位は秒。
+            level: 現在のレベルの状態
+        """
         ...
 
     @abstractmethod
     def _get_spawn_point(self) -> tuple[int, int]:
+        """
+        スポーン地点のセルの座標を返す。
+
+        Returns:
+            スポーン地点の(x, y)
+        """
         ...
 
     @abstractmethod
-    def _get_speed(self, level: LevelState) -> int:
+    def _get_speed(self, level: LevelState) -> float:
+        """
+        今の状態でのスピードを返す。
+
+        Args:
+            level: 現在のレベルの状態
+
+        Returns:
+            1秒あたりに進むセルの数
+        """
         ...
 
     @abstractmethod
-    def _get_next_dir(self, level: LevelState) -> Direction:
+    def _get_next_dir(self, level: LevelState) -> Direction | None:
+        """
+        次に進みたい方角を求める。
+
+        Args:
+            level: 現在のレベルの状態
+
+        Returns:
+            次に進みたい方角。決まらない場合はNone
+        """
         ...
 
     def _move(self, dt: float, level: LevelState) -> None:
@@ -66,7 +128,9 @@ class Character(ABC):
         total = self.speed * dt
         nearest = self._get_next_center()
         distance_to_center = self._get_distance_to(nearest)
-        distance_direction, distance_next_direction = self._get_direction_distance(total, distance_to_center, nearest)
+        distance_direction, distance_next_direction = (
+            self._get_direction_distance(total, distance_to_center, nearest)
+        )
         self._update_position(distance_direction, distance_next_direction)
         if self._change_current_dir:
             self.current_dir = self.next_dir
@@ -74,8 +138,7 @@ class Character(ABC):
 
     def _opposite_to_current(self) -> bool:
         """
-        Characterの現在の方向(current_dir)と次の方角(next_dir)が真逆(180度回転)
-        の関係にあるかを判定する。
+        Characterの現在の方向(current_dir)と次の方角(next_dir)が真逆(180度回転)の関係にあるかを判定する。
 
         Returns:
             真逆ならTrue
@@ -94,7 +157,8 @@ class Character(ABC):
             if self.next_dir == Direction.LEFT:
                 return True
         else:
-            raise ValueError("direction must be one of up, down, left or right.") 
+            raise ValueError(
+                "direction must be one of up, down, left or right.")
 
         return False
 
@@ -122,11 +186,12 @@ class Character(ABC):
         elif self.current_dir == Direction.RIGHT:
             return (ceil(x), round(y))
         else:
-            raise ValueError("direction must be one of up, down, left or right.")
+            raise ValueError(
+                "direction must be one of up, down, left or right.")
 
     def _get_distance_to(self, nearest: tuple[int, int]) -> float:
         """
-        現在の座標から現在の方角の向きで最も近いセルの中心座標との距離を求める
+        現在の座標から現在の方角の向きで最も近いセルの中心座標との距離を求める。
 
         sqrt()は引数の２乗根を求める関数である。
         これを用いて、3平方の定理により距離を求めている。
@@ -134,7 +199,7 @@ class Character(ABC):
         Args:
             nearest: Characterの現在の座標からCharacterのcurrent_dirの方角に
                      に存在する最も近いセルの中心の座標
-        
+
         Returns:
             Characterの現在の座標からCharacterのcurrent_dirの方角に
             に存在する最も近いセルの中心の座標への距離
@@ -144,7 +209,9 @@ class Character(ABC):
 
         return distance
 
-    def _get_direction_distance(self, total: float, distance: float, nearest: tuple[int, int]) -> tuple[float, float]:
+    def _get_direction_distance(
+        self, total: float, distance: float, nearest: tuple[int, int]
+    ) -> tuple[float, float]:
         """
         Characterがcurrent_dirに向かってどの程度の距離進むかを求める。
 
@@ -174,6 +241,23 @@ class Character(ABC):
                 return (distance, 0)
 
     def _is_open(self, direction: Direction, pos: tuple[float, float]) -> bool:
+        """
+        posのセルから、directionの方角に壁がないかを判定する。
+
+        迷路の各セルの値は、上(1)・右(2)・下(4)・左(8)のビットが
+        立っているとその方角に壁がある。
+
+        Args:
+            direction: 判定する方角
+            pos: 判定するセルの座標
+
+        Returns:
+            壁がなければTrue
+            そうでなければFalse
+
+        Raises:
+            ValueError: directionが上下左右のどれでもないとき
+        """
         maze = self.config.maze
         float_x, float_y = pos
         x, y = int(float_x), int(float_y)
@@ -190,11 +274,14 @@ class Character(ABC):
             if maze[y][x] & 8 == 0:
                 return True
         else:
-            raise ValueError("direction must be one of up, down, left or right.")
+            raise ValueError(
+                "direction must be one of up, down, left or right.")
 
         return False
 
-    def _update_position(self, cur_dir_len: float, next_dir_len: float) -> None:
+    def _update_position(
+        self, cur_dir_len: float, next_dir_len: float
+    ) -> None:
         """
         座標を更新する。
 
@@ -212,7 +299,8 @@ class Character(ABC):
         elif self.current_dir == Direction.RIGHT:
             self.x += cur_dir_len
         else:
-            raise ValueError("direction must be one of up, down, left or right.")  
+            raise ValueError(
+                "direction must be one of up, down, left or right.")
 
         if self.next_dir == Direction.UP:
             self.y -= next_dir_len
@@ -223,7 +311,5 @@ class Character(ABC):
         elif self.next_dir == Direction.RIGHT:
             self.x += next_dir_len
         else:
-            raise ValueError("direction must be one of up, down, left or right.")    
-    
-
-
+            raise ValueError(
+                "direction must be one of up, down, left or right.")
