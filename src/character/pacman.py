@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from src.character.character import Character
-from src.data.enums import Speed, Direction
+from src.data.enums import Speed, Direction, GhostMode
 import pygame as pg
 
 if TYPE_CHECKING:
@@ -10,15 +10,18 @@ if TYPE_CHECKING:
 class PacMan(Character):
     def update(self, dt: float, level: LevelState):
         self.next_dir = self._get_next_dir(level)
-        self._move(dt)
+        self._move(dt, level)
 
     def _get_spawn_point(self) -> tuple[int, int]:
         x = self.config.width // 2
         y = self.config.height // 2
         return (x, y)
 
-    def _get_default_speed(self) -> int:
-        return Speed.PACMAN_NORMAL
+    def _get_speed(self, level: LevelState) -> int:
+        if level.ghost_mode == GhostMode.FRIGHTEN:
+            return Speed.PACMAN_HIGH
+        else:
+            return Speed.PACMAN_NORMAL
 
     def _get_next_dir(self, level: LevelState) -> Direction:
         keys = level.current_keys

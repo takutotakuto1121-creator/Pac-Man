@@ -23,14 +23,29 @@ class Ghost(Character):
 
     def update(self, dt: float, level: LevelState) -> None:
         if self.mode == GhostMode.EATEN and self._is_at_spawn():
-            self.mode = level.ghost_mode
+            self.mode = self._mode_after_revive(level)
         next_dir = self._get_next_dir(level)
         if next_dir is not None:
             self.next_dir = next_dir
-        self._move(dt)
+        self._move(dt, level)
 
-    def _get_default_speed(self):
-        return Speed.GHOST_NORMAL
+    def _mode_after_revive(self, level: LevelState) -> GhostMode:
+        if level.ghost_mode != GhostMode.FRIGHTEN:
+            return level.ghost_mode
+        if level.chase_time_left > 0:
+            return GhostMode.CHASE
+        return GhostMode.SCATTER
+
+    def _get_speed(self, level):
+        __all__ = ["level"]
+        if self.mode in (GhostMode.SCATTER, GhostMode.CHASE, GhostMode.FRIGHTEN):
+            return Speed.GHOST_NORMAL
+        elif self.mode == GhostMode.EATEN:
+            return Speed.GHOST_EATEN
+        elif self.mode == GhostMode.HOUSE:
+            return Speed.GHOST_HOUSE
+        else:
+            raise ValueError("Invalid ghost mode")
 
     def _get_next_dir(self, level: LevelState) -> Direction:
         mode = self.mode

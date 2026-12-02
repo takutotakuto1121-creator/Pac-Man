@@ -14,7 +14,6 @@ class Character(ABC):
     y: float
     current_dir: Direction
     next_dir: Direction
-    speed: float
 
     def __init__(self, config: LevelConfig) -> None:
         self.config = config
@@ -22,7 +21,6 @@ class Character(ABC):
         self.x, self.y = self.spawn
         self.current_dir = Direction.RIGHT
         self.next_dir = Direction.RIGHT
-        self.speed = self._get_default_speed()
         self._change_current_dir = False
 
     @abstractmethod
@@ -34,14 +32,14 @@ class Character(ABC):
         ...
 
     @abstractmethod
-    def _get_default_speed(self) -> int:
+    def _get_speed(self, level: LevelState) -> int:
         ...
 
     @abstractmethod
     def _get_next_dir(self, level: LevelState) -> Direction:
         ...
 
-    def _move(self, dt: float) -> None:
+    def _move(self, dt: float, level: LevelState) -> None:
         """
         座標を更新する。手順は以下の通り。
 
@@ -64,6 +62,7 @@ class Character(ABC):
         if self._opposite_to_current():
             self.current_dir = self.next_dir
 
+        self.speed = self._get_speed(level)
         total = self.speed * dt
         nearest = self._get_next_center()
         distance_to_center = self._get_distance_to(nearest)

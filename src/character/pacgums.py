@@ -23,7 +23,7 @@ class PacGum(Character):
     def _get_spawn_point(self) -> tuple[int, int]:
         return (0, 0)
 
-    def _get_default_speed(self) -> int:
+    def _get_speed(self) -> int:
         return Speed.PACGUM
 
     def _get_next_dir(self, level: LevelState) -> Direction:
@@ -46,7 +46,7 @@ class SuperPacGum(Character):
     def _get_spawn_point(self) -> tuple[int, int]:
         return (0, 0)
 
-    def _get_default_speed(self) -> int:
+    def _get_speed(self) -> int:
         return Speed.PACGUM
 
     def _get_next_dir(self, level: LevelState) -> Direction:
