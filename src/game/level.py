@@ -22,6 +22,22 @@ class Level:
         if self.data.scene != GameScene.GAME:
             return
 
+        prev_keys = self.data.level.current_keys
+        self.data.level.current_keys = pg.key.get_pressed()
+        keys = self.data.level.current_keys
+        # 押した瞬間だけ切り替える
+        was_pressed = prev_keys is not None and prev_keys[pg.K_c]
+
+        if keys[pg.K_p] or keys[pg.K_e]:
+            self.data.scene = GameScene.PAUSE
+
+        if keys[pg.K_c] and not was_pressed:
+            self.data.session.cheat = not self.data.session.cheat
+
+        if self.data.session.cheat and (keys[pg.K_n] or keys[pg.K_q]):
+            self._clear_level()
+            return
+
         for character in self.data.level.characters:
             character.update(dt, self.data.level)
 
@@ -30,7 +46,9 @@ class Level:
             self._clear_level()
             return
 
-        self._hit_ghosts()
+        if not self.data.session.cheat:
+            self._hit_ghosts()
+            
         if self.data.scene != GameScene.GAME:
             return
 
