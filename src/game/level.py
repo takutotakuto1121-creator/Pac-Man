@@ -56,10 +56,8 @@ class Level:
         self._update_game_time(dt)
 
     def draw(self) -> None:
-        """
-        ここに描画を書き込んでください。
-        """
-        ...
+        for character in self.data.level.characters:
+            
 
     def start_next_level(self) -> None:
         next_level = self.data.session.level + 1
