@@ -11,6 +11,13 @@ HIT_PACGUM = 0.5
 HIT_GHOST = 0.5
 
 
+def counter():
+    counter.count += 1
+    return counter.count
+
+counter.count = 0
+
+
 class Level:
     def __init__(self, data: GameData) -> None:
         self.data = data
@@ -55,27 +62,138 @@ class Level:
         self._update_ghost_mode(dt)
         self._update_game_time(dt)
 
-    def draw(self) -> None:
-        for character in self.data.level.characters:
+    def draw(self, screen: pg.Surface) -> None:
+        self._draw_maze(screen)
+        self._draw_characters(screen)
+        # self._draw_hud()
             
 
     def start_next_level(self) -> None:
-        next_level = self.data.session.level + 1
+        next_level = self.data.session.level_index + 1
         if next_level >= len(self.data.config.levels):
             self.data.scene = GameScene.GAME_CLEAR
             return
 
-        self.data.session.level = next_level
+        self.data.session.level_index = next_level
         self.data.level = self.data.reset_level_as(next_level)
         self.data.scene = GameScene.GAME
+
+    def _draw_maze(self, screen: pg.Surface) -> None:
+        WALL_COL = (180, 235, 255)
+
+        config = self.data.config.levels[self.data.session.level_index]
+        maze = config.maze
+        width, height = screen.get_size()
+        rows = len(maze)
+        cols = len(maze[0])
+        tile = max(1, min((width - 80) // cols, (height - 80) // rows))
+        THICK = max(1, tile // 6)
+
+        offset_x = (screen.get_width() - cols * tile) // 2
+        offset_y = (screen.get_height() - rows * tile) // 2
+
+        screen.fill((0, 0, 0))
+
+        for y, row in enumerate(maze):
+            for x, cell in enumerate(row):
+                px = offset_x + x * tile
+                py = offset_y + y * tile
+                if cell == 15:
+                    pg.draw.rect(screen, WALL_COL, (px, py, tile, tile))
+                if cell & 1:
+                    pg.draw.line(screen, WALL_COL, (px, py), (px + tile, py), THICK)
+                if cell & 2:
+                    pg.draw.line(screen, WALL_COL, (px + tile, py), (px + tile, py + tile), THICK)
+                if cell & 4:
+                    pg.draw.line(screen, WALL_COL, (px, py + tile), (px + tile, py + tile), THICK)
+                if cell & 8:
+                    pg.draw.line(screen, WALL_COL, (px, py), (px, py + tile), THICK) 
+
+    def _draw_characters(self, screen: pg.Surface) -> None:
+        config = self.data.config.levels[self.data.session.level_index]
+        level = self.data.level
+        maze = config.maze
+        width, height = screen.get_size()
+        rows = len(maze)
+        cols = len(maze[0])
+        tile = max(1, min((width - 80) // cols, (height - 80) // rows))
+        offset_x = (screen.get_width() - cols * tile) // 2
+        offset_y = (screen.get_height() - rows * tile) // 2
+
+        for pacgum in level.pacgums:
+            px = offset_x + pacgum.x * tile
+            py = offset_y + pacgum.y * tile
+            self._draw_pacgum(pacgum, screen, px, py, tile)
+
+        for character in level.characters:
+            px = offset_x + character.x * tile
+            py = offset_y + character.y * tile
+            if character.__class__.__name__ == "PacMan":
+                self._draw_pacman(character, screen, px, py, tile)
+            elif character.__class__.__name__ in (
+                "Blinky", "Pinky", "Inky", "Clyde"):
+                self._draw_ghost(character, screen, px, py, tile)
+
+    def _draw_pacman(self, pacman: PacMan, screen: pg.Surface, px: int, py: int, tile: int) -> None:
+        if pacman.current_dir == Direction.UP:
+            path = "assets/pacman-up/"
+        elif pacman.current_dir == Direction.DOWN:
+            path = "assets/pacman-down/"
+        elif pacman.current_dir == Direction.RIGHT:
+            path = "assets/pacman-right/"
+        elif pacman.current_dir == Direction.LEFT:
+            path = "assets/pacman-left/"
+
+        order = ["1.png", "2.png", "3.png", "2.png"]
+        step = pg.time.get_ticks() // 100
+        num = order[step % 4]
+
+        path = path + num
+        image = pg.image.load(path)
+        image = pg.transform.scale(image, (tile, tile))
+        screen.blit(image, (px, py))
+
+    def _draw_ghost(self, ghost: Ghost, screen: pg.Surface, px: int, py: int, tile: int) -> None:
+        if ghost.__class__.__name__ == "Blinky":
+            path = "assets/ghosts/blinky.png"
+        elif ghost.__class__.__name__ == "Pinky":
+            path = "assets/ghosts/pinky.png"
+        elif ghost.__class__.__name__ == "Inky":
+            path = "assets/ghosts/inky.png"
+        elif ghost.__class__.__name__ == "Clyde":
+            path = "assets/ghosts/clyde.png"
+
+        if ghost.mode == GhostMode.FRIGHTEN:
+            path = "assets/ghosts/blue_ghost.png"
+        elif ghost.mode in (GhostMode.EATEN, GhostMode.HOUSE):
+            path = "assets/ghosts/dead_ghost.png"
+
+        image = pg.image.load(path)
+        image = pg.transform.scale(image, (tile, tile))
+        screen.blit(image, (px, py))
+
+    def _draw_pacgum(self, pacgum: Character, screen: pg.Surface, px: int, py: int, tile: int) -> None:
+        if not pacgum.exist:
+            return 
+        
+        path = "assets/other/dot.png"
+
+        if pacgum.__class__.__name__ == "PacGum":
+            size = tile
+        elif pacgum.__class__.__name__ == "SuperPacGum":
+            size = tile * 2
+
+        image = pg.image.load(path)
+        image = pg.transform.scale(image, (size, size))
+        screen.blit(image, (px + (tile - size) // 2, py + (tile - size) // 2))
 
     def _eat_pacgums(self) -> None:
         pacman = self.data.level.pacman
         setting = self.data.config.setting
 
         for pacgum in self.data.level.pacgums:
-            if pacgum.exit and self._is_hit(pacman, pacgum, HIT_PACGUM):
-                pacgum.exit = False
+            if pacgum.exist and self._is_hit(pacman, pacgum, HIT_PACGUM):
+                pacgum.exist = False
                 if isinstance(pacgum, SuperPacGum):
                     self.data.session.score += setting.points_per_super_pacgum
                     self._frighten_ghosts()
@@ -84,12 +202,12 @@ class Level:
 
     def _all_pacgums_eaten(self) -> bool:
         for pacgum in self.data.level.pacgums:
-            if pacgum.exit:
+            if pacgum.exist:
                 return False
         return True
 
     def _clear_level(self) -> None:
-        if self.data.session.level + 1 >= len(self.data.config.levels):
+        if self.data.session.level_index + 1 >= len(self.data.config.levels):
             self.data.scene = GameScene.GAME_CLEAR
         else:
             self.data.scene = GameScene.LEVEL_CLEARE

@@ -8,11 +8,11 @@ if TYPE_CHECKING:
 
 
 class PacGum(Character):
-    exit: bool
+    exist: bool
 
     def __init__(self, x: int, y: int, config: LevelConfig):
         super().__init__(config)
-        self.exit = True
+        self.exist = True
         self.x = x
         self.y = y
 
@@ -31,11 +31,11 @@ class PacGum(Character):
 
 
 class SuperPacGum(Character):
-    exit: bool
+    exist: bool
 
     def __init__(self, x: int, y: int, config: LevelConfig):
         super().__init__(config)
-        self.exit = True
+        self.exist = True
         self.x = x
         self.y = y
 

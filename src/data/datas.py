@@ -84,7 +84,7 @@ class SessionState:
     """
     score: int
     lives_left: int
-    level: int
+    level_index: int
     cheat: bool
 
 
@@ -137,13 +137,13 @@ class GameData:
     def _init_session(self) -> SessionState:
         score = 0
         lives_left = self.config.setting.lives
-        level = 0
+        level_index = 0
         cheat = False
 
         return SessionState(
             score=score,
             lives_left=lives_left,
-            level=level,
+            level_index=level_index,
             cheat=cheat
         )
 
