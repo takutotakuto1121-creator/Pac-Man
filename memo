@@ -1,0 +1,9 @@
+# Issue
+- パース&バリデーション
+On missing or invalid values, clamp to safe defaults, log a clear message, and continue.
+Unknown keys must be ignored. No traceback.
+- パースの迷路生成のシードのルールが逆になってる
+ The first level is composed of a maze generated with a fixed seed (e.g., 42), then,
+each subsequent level is composed of a maze randomly generated.
+
+だるい

@@ -108,7 +108,9 @@ class Parser:
         """
         levelsの各レベルについて迷路を作り、LevelConfigのリストを作る。
 
-        迷路のシード値は、レベル0では0、それ以外では設定のseedを使う。
+        迷路のシード値は、レベル0では設定のseedを使う。
+        それ以外では0を使う。
+        なお、mazegeneratorでは、seedが0の時はランダムな迷路を生成する。
 
         Returns:
             各レベルのLevelConfigのリスト
@@ -118,7 +120,7 @@ class Parser:
             level, width, height = level.values()
             mazegen = MazeGenerator(
                 size=(width, height),
-                seed=0 if level == 0 else self._jsonconfig.seed
+                seed=0 if level != 0 else self._jsonconfig.seed
             )
             maze = mazegen.maze
             levelconfig = LevelConfig(
