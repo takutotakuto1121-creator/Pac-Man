@@ -10,7 +10,6 @@ FLAGS	= --warn-return-any\
 		  --disallow-untyped-defs\
 		  --check-untyped-defs
 
-
 $(VENV):
 	python3 -m venv $(VENV)
 
@@ -19,7 +18,6 @@ install: $(VENV)
 
 run: install
 	$(PYTHON) pac-man.py config.json
-
 
 debug:install
 	$(PYTHON) -pdb pac-man.py config.json
