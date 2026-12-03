@@ -103,7 +103,7 @@ class Level:
         """
         self._draw_maze(screen)
         self._draw_characters(screen)
-        # self._draw_hud()
+        self._draw_hud(screen)
 
     def start_next_level(self) -> None:
         """
@@ -197,6 +197,46 @@ class Level:
             ):
                 self._draw_ghost(
                     cast(Ghost, character), screen, px, py, tile)
+
+    def _draw_hud(self, screen: pg.Surface) -> None:
+        """
+        画面の下に、スコア・残機・レベル・残り時間を横に並べて描画する。
+
+        画面の幅を4等分し、それぞれの中央に「項目名 値」を1つずつ置く。
+        文字の幅が枠の幅-10ピクセルより広いときは、その幅まで縮めて
+        はみ出しと隣の項目との重なりを防ぐ。
+        高さは、迷路の下にある40ピクセルの余白の中央に合わせる。
+        残り時間は秒の整数部分を表示する。
+
+        Args:
+            screen: 描画先のSurface
+        """
+        TEXT_COL = (255, 255, 255)
+
+        session = self.data.session
+        config = self.data.config.levels[session.level_index]
+        level = self.data.level
+
+        items = [
+            ("Score:", f"{session.score}"),
+            ("Life:", f"{session.lives_left}"),
+            ("Level:", f"{config.level}"),
+            ("Time:", f"{int(level.game_time_left)}"),
+        ]
+
+        font = pg.font.Font(None, 40)
+        width, height = screen.get_size()
+        slot = width // len(items)
+        center_y = height - 20
+
+        for i, (label, value) in enumerate(items):
+            text = font.render(f"{label} {value}", True, TEXT_COL)
+            max_w = slot - 10
+            if text.get_width() > max_w:
+                h = text.get_height() * max_w // text.get_width()
+                text = pg.transform.smoothscale(text, (max_w, h))
+            center_x = slot * i + slot // 2
+            screen.blit(text, text.get_rect(center=(center_x, center_y)))
 
     def _draw_pacman(
         self, pacman: PacMan, screen: pg.Surface,
