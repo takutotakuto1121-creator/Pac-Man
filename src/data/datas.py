@@ -13,14 +13,18 @@ GameData                    : ゲーム内のすべてのデータ
 └── LevelState              : ゲーム内でレベルが変わる際にリセットされるデータ。レベル内で変化する。
 """
 
-from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator, ValidationError, ValidationInfo
+from pydantic import (
+    BaseModel, Field, ConfigDict, field_validator, model_validator,
+    ValidationError, ValidationInfo, ValidatorFunctionWrapHandler
+)
+from typing import Any
 from dataclasses import dataclass
 from src.data.enums import GameScene, GhostMode, Time
 from src.character.character import Character
 from src.character.pacman import PacMan
 from src.character.ghosts import Blinky, Pinky, Inky, Clyde
 from src.character.pacgums import PacGum, SuperPacGum
-from mazegenerator import MazeGenerator
+from mazegenerator import MazeGenerator  # type: ignore[import-untyped]
 import pygame as pg
 import random
 
@@ -46,17 +50,21 @@ class JsonConfig(BaseModel):
     pacgum: int = Field(default=42, ge=0)
     points_per_pacgum: int = Field(default=10, ge=0)
     points_per_super_pacgum: int = Field(default=50, ge=0)
-    points_per_ghost: int = Field(default=200 ,ge=0)
+    points_per_ghost: int = Field(default=200, ge=0)
     seed: int = Field(default=42, ge=1)
     level_max_time: int = Field(default=90, ge=1)
 
     @field_validator("*", mode="wrap")
     @classmethod
-    def fallback_on_error(cls, v, handler, info: ValidationInfo):
+    def fallback_on_error(
+        cls, v: Any, handler: ValidatorFunctionWrapHandler,
+        info: ValidationInfo
+    ) -> Any:
         try:
             return handler(v)
         except ValidationError as e:
             print(f"[Error] {e}")
+            assert info.field_name is not None
             return cls.model_fields[info.field_name].default
 
 
@@ -108,11 +116,15 @@ class LevelConfig(BaseModel):
 
     @field_validator("*", mode="wrap")
     @classmethod
-    def fallback_on_error(cls, v, handler, info: ValidationInfo):
+    def fallback_on_error(
+        cls, v: Any, handler: ValidatorFunctionWrapHandler,
+        info: ValidationInfo
+    ) -> Any:
         try:
             return handler(v)
         except ValidationError as e:
             print(f"[Error] {e}")
+            assert info.field_name is not None
             return cls.model_fields[info.field_name].default
 
     @model_validator(mode="after")

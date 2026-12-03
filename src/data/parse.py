@@ -135,7 +135,7 @@ class Parser:
             level = level_data.get("level", 1)
             width = level_data.get("width", 20)
             height = level_data.get("height", 20)
-            
+
             mazegen = MazeGenerator(
                 size=(width, height),
                 seed=0 if level != 0 else self._jsonconfig.seed
