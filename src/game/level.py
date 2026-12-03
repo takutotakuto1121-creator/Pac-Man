@@ -130,7 +130,10 @@ class Level:
         Args:
             screen: 描画先のSurface
         """
-        WALL_COL = (180, 235, 255)
+        if not self.data.session.cheat:
+            WALL_COL = (180, 235, 255)
+        else:
+            WALL_COL = (255, 20, 147)
 
         config = self.data.config.levels[self.data.session.level_index]
         maze = config.maze
