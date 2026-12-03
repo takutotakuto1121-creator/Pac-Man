@@ -4,7 +4,7 @@ PYTHON	= $(BIN)/python3
 PIP		= $(BIN)/pip3
 FLAKE8 	= $(BIN)/flake8
 MYPY	= $(BIN)/mypy
-FLAHS	= --warn-return-any\
+FLAGS	= --warn-return-any\
 		  --warn-unused-ignores\
 		  --ignore-missing-imports\
 		  --disallow-untyped-defs\
