@@ -103,7 +103,7 @@ class Level:
         """
         self._draw_maze(screen)
         self._draw_characters(screen)
-        # self._draw_hud()
+        self._draw_hud(screen)
 
     def start_next_level(self) -> None:
         """
@@ -197,6 +197,35 @@ class Level:
             ):
                 self._draw_ghost(
                     cast(Ghost, character), screen, px, py, tile)
+
+    def _draw_hud(self, screen: pg.Surface) -> None:
+        """
+        画面の左側に、スコア・残機・レベル・残り時間を描画する。
+
+        項目名と値を1行ずつ交互に並べる。残り時間は秒の整数部分を表示する。
+
+        Args:
+            screen: 描画先のSurface
+        """
+        TEXT_COL = (255, 255, 255)
+
+        session = self.data.session
+        config = self.data.config.levels[session.level_index]
+        level = self.data.level
+
+        items = [
+            ("Score:", f"{session.score}"),
+            ("Life:", f"{session.lives_left}"),
+            ("Level:", f"{config.level}"),
+            ("Time:", f"{int(level.game_time_left)}"),
+        ]
+
+        font = pg.font.Font(None, 40)
+        y = 50
+        for label, value in items:
+            screen.blit(font.render(label, True, TEXT_COL), (10, y))
+            screen.blit(font.render(value, True, TEXT_COL), (10, y + 40))
+            y += 80
 
     def _draw_pacman(
         self, pacman: PacMan, screen: pg.Surface,
