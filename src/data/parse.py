@@ -66,10 +66,22 @@ class Parser:
         設定ファイルを読み込み、JSONとして解析する。
 
         各行の前後の空白を取り除き、#で始まる行はコメントとして読み飛ばす。
+        許されるkey(keys)に含まれないkeyの情報は無視する。
 
         Returns:
             設定ファイルの内容の辞書
         """
+        keys = [
+            "highscore_filename",
+            "lives",
+            "pacgum",
+            "points_per_pacgum",
+            "points_per_super_pacgum",
+            "points_per_ghost",
+            "seed",
+            "level_max_time",
+            "levels"
+        ]
         with open(self._config_file) as f:
             content = f.read()
             new_content = ""
@@ -81,7 +93,10 @@ class Parser:
                 else:
                     new_content += line
 
-        return cast(dict[Any, Any], json.loads(new_content))
+        raw_data = cast(dict[Any, Any], json.loads(new_content))
+        data = {k: v for k, v in raw_data.items() if k in keys}
+
+        return data
 
     def _divide_json_data(self) -> tuple[dict[Any, Any], dict[Any, Any]]:
         """
@@ -116,8 +131,11 @@ class Parser:
             各レベルのLevelConfigのリスト
         """
         levelconfigs = []
-        for level in self._json_data_levels:
-            level, width, height = level.values()
+        for level_data in self._json_data_levels:
+            level = level_data.get("level", 1)
+            width = level_data.get("width", 20)
+            height = level_data.get("height", 20)
+            
             mazegen = MazeGenerator(
                 size=(width, height),
                 seed=0 if level != 0 else self._jsonconfig.seed
@@ -130,6 +148,7 @@ class Parser:
                 maze=maze
             )
             levelconfigs.append(levelconfig)
+
         return levelconfigs
 
     def _get_windowconfig(self) -> WindowConfig:
