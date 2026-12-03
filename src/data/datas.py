@@ -13,13 +13,14 @@ GameData                    : ゲーム内のすべてのデータ
 └── LevelState              : ゲーム内でレベルが変わる際にリセットされるデータ。レベル内で変化する。
 """
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator, ValidationError, ValidationInfo
 from dataclasses import dataclass
 from src.data.enums import GameScene, GhostMode, Time
 from src.character.character import Character
 from src.character.pacman import PacMan
 from src.character.ghosts import Blinky, Pinky, Inky, Clyde
 from src.character.pacgums import PacGum, SuperPacGum
+from mazegenerator import MazeGenerator
 import pygame as pg
 import random
 
@@ -40,14 +41,23 @@ class JsonConfig(BaseModel):
     """
 
     model_config = ConfigDict(frozen=True)
-    highscore_filename: str = Field(min_length=1, default="highscore.json")
-    lives: int = Field(ge=1)
-    pacgum: int = Field(ge=0)
-    points_per_pacgum: int = Field(ge=0)
-    points_per_super_pacgum: int = Field(ge=0)
-    points_per_ghost: int = Field(ge=0)
-    seed: int = Field(ge=1)
-    level_max_time: int = Field(ge=1)
+    highscore_filename: str = Field(default="highscore.json", min_length=1)
+    lives: int = Field(default=3, ge=1)
+    pacgum: int = Field(default=42, ge=0)
+    points_per_pacgum: int = Field(default=10, ge=0)
+    points_per_super_pacgum: int = Field(default=50, ge=0)
+    points_per_ghost: int = Field(default=200 ,ge=0)
+    seed: int = Field(default=42, ge=1)
+    level_max_time: int = Field(default=90, ge=1)
+
+    @field_validator("*", mode="wrap")
+    @classmethod
+    def fallback_on_error(cls, v, handler, info: ValidationInfo):
+        try:
+            return handler(v)
+        except ValidationError as e:
+            print(f"[Error] {e}")
+            return cls.model_fields[info.field_name].default
 
 
 class WindowConfig(BaseModel):
@@ -91,11 +101,38 @@ class LevelConfig(BaseModel):
         maze: 迷路の各セルの壁の情報。maze[y][x]の値は、上(1)・右(2)・
               下(4)・左(8)のビットが立っているとその方角に壁がある
     """
+    level: int = Field(default=1, ge=0)
+    width: int = Field(default=20, ge=3)
+    height: int = Field(default=20, ge=3)
+    maze: list[list[int]] = Field(default=[])
 
-    level: int = Field(ge=0)
-    width: int = Field(ge=3)
-    height: int = Field(ge=3)
-    maze: list[list[int]]
+    @field_validator("*", mode="wrap")
+    @classmethod
+    def fallback_on_error(cls, v, handler, info: ValidationInfo):
+        try:
+            return handler(v)
+        except ValidationError as e:
+            print(f"[Error] {e}")
+            return cls.model_fields[info.field_name].default
+
+    @model_validator(mode="after")
+    def validate_or_generate_maze(self) -> "LevelConfig":
+        is_valid_maze = True
+        if len(self.maze[0]) != self.width:
+            is_valid_maze = False
+        if len(self.maze) != self.height:
+            is_valid_maze = False
+
+        if not is_valid_maze:
+            print("[Error] Invalid Maze")
+
+            new_maze = MazeGenerator(
+                size=(self.width, self.height),
+                seed=0
+            )
+            object.__setattr__(self, "maze", new_maze)
+
+        return self
 
 
 @dataclass(frozen=True)
