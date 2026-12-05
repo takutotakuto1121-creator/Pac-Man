@@ -28,15 +28,15 @@ def menu_pause(screen: pg.Surface, level: Level) -> GameScene:
     resume_rect = resume.get_rect(center=(width / 2, height / 2 + 20))
     back_rect = back.get_rect(center=(width / 2, height / 2 + 70))
 
+    level.draw(screen)
+    screen.blit(overlay, (0, 0))
+    screen.blit(title, title_rect)
+    screen.blit(resume, resume_rect)
+    screen.blit(back, back_rect)
+    pg.display.flip()
+
     clock = pg.time.Clock()
     while True:
-        level.draw(screen)
-        screen.blit(overlay, (0, 0))
-        screen.blit(title, title_rect)
-        screen.blit(resume, resume_rect)
-        screen.blit(back, back_rect)
-        pg.display.flip()
-
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 pg.quit()

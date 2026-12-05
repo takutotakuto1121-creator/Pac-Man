@@ -8,24 +8,11 @@ from typing import Any
 import pygame
 
 
-MAX_NAME_LENGTH = 10
-MAX_RANKING_ENTRIES = 10
-
-
-def resolve_highscore_path(filename: str) -> Path:
-    """相対パスならプロジェクト直下基準のパスに変換して返す。"""
-    path = Path(filename)
-    if path.is_absolute():
-        return path
-    project_root = Path(__file__).resolve().parents[2]
-    return project_root / path
-
-
 def is_valid_name(name: Any) -> bool:
     """名前が10文字以内の英数字と空白のみで構成されているかを判定する。"""
     if not isinstance(name, str):
         return False
-    if not (1 <= len(name) <= MAX_NAME_LENGTH) or not name.strip():
+    if not (1 <= len(name) <= 10) or not name.strip():
         return False
     return all(c == " " or (c.isascii() and c.isalnum()) for c in name)
 
@@ -44,7 +31,7 @@ def sanitize_name(name: str) -> str:
     cleaned = "".join(
         c for c in name if c == " " or (c.isascii() and c.isalnum())
     )
-    cleaned = cleaned.strip()[:MAX_NAME_LENGTH]
+    cleaned = cleaned.strip()[:10]
     return cleaned or "PLAYER"
 
 
@@ -73,6 +60,11 @@ def load_scores(path: Path) -> list[dict[str, Any]]:
     ]
 
 
+def _top_scores(scores: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """スコアを降順に並べて上位10件を返す。"""
+    return sorted(scores, key=lambda x: int(x["score"]), reverse=True)[:10]
+
+
 def save_score(
     name: str,
     score: int,
@@ -92,11 +84,10 @@ def save_score(
     if not is_valid_score(score):
         return 1
 
-    path = resolve_highscore_path(filename)
+    path = Path(filename)
     scores = load_scores(path)
     scores.append({"name": sanitize_name(name), "score": score})
-    scores.sort(key=lambda x: int(x["score"]), reverse=True)
-    scores = scores[:MAX_RANKING_ENTRIES]
+    scores = _top_scores(scores)
 
     try:
         with open(path, "w", encoding="utf-8") as f:
@@ -116,16 +107,7 @@ def get_ranking(filename: str) -> list[dict[str, Any]]:
     Returns:
         スコア降順の辞書リスト(最大10件)
     """
-    scores = load_scores(resolve_highscore_path(filename))
-    scores.sort(key=lambda x: int(x["score"]), reverse=True)
-    return scores[:MAX_RANKING_ENTRIES]
-
-
-def clear_scores(filename: str) -> None:
-    """ハイスコアファイルを空リストで初期化する。"""
-    path = resolve_highscore_path(filename)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump([], f)
+    return _top_scores(load_scores(Path(filename)))
 
 
 def create_ranking(
@@ -166,7 +148,7 @@ def create_ranking(
     )
 
     pad = 24
-    for i, entry in enumerate(scores[:MAX_RANKING_ENTRIES]):
+    for i, entry in enumerate(scores[:10]):
         color = (255, 100, 100) if i == 0 else (255, 255, 255)
         row_y = y_start + 42 + (i % 5) * 36
         if i < 5:

@@ -37,16 +37,16 @@ def menu_start(data: GameData, screen: pg.Surface) -> GameScene:
         get_ranking(highscore_filename),
         y_start=275,
     )
+    img = title_font.render("Pac-Man", True, text_col)
+    start = font.render("Push SPACE to start", True, title_col)
+    guide = sub_font.render("Press H for How to Play", True, sub_col)
+    title_spot = img.get_rect(center=(width / 2, 85))
+    intro_spot = start.get_rect(center=(width / 2, 170))
+    guide_spot = guide.get_rect(center=(width / 2, 212))
 
     clock = pg.time.Clock()
     while True:
         screen.fill((0, 0, 0))
-        img = title_font.render("Pac-Man", True, text_col)
-        start = font.render("Push SPACE to start", True, title_col)
-        guide = sub_font.render("Press H for How to Play", True, sub_col)
-        title_spot = img.get_rect(center=(width / 2, 85))
-        intro_spot = start.get_rect(center=(width / 2, 170))
-        guide_spot = guide.get_rect(center=(width / 2, 212))
         screen.blit(img, title_spot)
         screen.blit(start, intro_spot)
         screen.blit(guide, guide_spot)

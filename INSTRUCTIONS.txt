@@ -1,0 +1,16 @@
+Pac-Man - Instructions
+
+Run:
+  ./Pac-Man                 (uses config.json)
+  ./Pac-Man <config.json>   (uses custom config)
+
+Controls:
+  Arrow / WASD : Move
+  P / E / ESC  : Pause
+  C            : Toggle Cheat Mode
+  N / Q        : Skip Level (in Cheat Mode)
+
+Configuration:
+  Edit config.json in this folder to change lives, scores,
+  time limit, seed, and levels. Lines starting with "#" are comments.
+  Highscores are saved in highscore.json.

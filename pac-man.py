@@ -8,6 +8,9 @@ Pac-Man のエントリーポイント。
     python3 pac-man.py config.json
 """
 
+import os
+import sys
+from pathlib import Path
 import pygame as pg
 from src.data.datas import GameData
 from src.data.enums import GameScene
@@ -30,7 +33,16 @@ def _reset_session(data: GameData) -> None:
 
 def main() -> None:
     """アプリケーションのメインループ。"""
-    parser = Parser()
+    if getattr(sys, "frozen", False):
+        os.chdir(Path(sys.executable).resolve().parent)
+        if len(sys.argv) == 1:
+            sys.argv.append("config.json")
+
+    try:
+        parser = Parser()
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
     data = parser.gamedata
     window = data.config.window
 

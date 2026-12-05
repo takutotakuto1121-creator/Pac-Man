@@ -48,7 +48,7 @@ def menu_end(data: GameData, screen: pg.Surface) -> GameScene:
     confirmed_name = ""
     clock = pg.time.Clock()
 
-    while True:
+    while not confirmed_name:
         screen.fill((0, 0, 0))
         input_box = font.render(name + "|", True, (255, 220, 100))
         input_spot = input_box.get_rect(center=(width / 2, height / 2 + 65))
@@ -82,30 +82,24 @@ def menu_end(data: GameData, screen: pg.Surface) -> GameScene:
                     name += event.unicode
 
         pg.display.update()
-
-        if confirmed_name:
-            save_score(confirmed_name, score, highscore_filename)
-            back = font.render(
-                f"Score saved! ({confirmed_name})", True, (120, 255, 160)
-            )
-            back2 = font.render(
-                "Back to title...", True, (255, 255, 255)
-            )
-            back_spot = back.get_rect(center=(width / 2, height / 2 + 135))
-            back2_spot = back2.get_rect(center=(width / 2, height / 2 + 190))
-            screen.blit(back, back_spot)
-            screen.blit(back2, back2_spot)
-            pg.display.update()
-
-            deadline = pg.time.get_ticks() + 1500
-            while pg.time.get_ticks() < deadline:
-                for event in pg.event.get():
-                    if event.type == pg.QUIT:
-                        pg.quit()
-                        sys.exit()
-                    if event.type == pg.KEYDOWN:
-                        return GameScene.MENU
-                clock.tick(60)
-            return GameScene.MENU
-
         clock.tick(60)
+
+    save_score(confirmed_name, score, highscore_filename)
+    back = font.render(
+        f"Score saved! ({confirmed_name})", True, (120, 255, 160)
+    )
+    back2 = font.render("Back to title...", True, (255, 255, 255))
+    screen.blit(back, back.get_rect(center=(width / 2, height / 2 + 135)))
+    screen.blit(back2, back2.get_rect(center=(width / 2, height / 2 + 190)))
+    pg.display.update()
+
+    deadline = pg.time.get_ticks() + 1500
+    while pg.time.get_ticks() < deadline:
+        for event in pg.event.get():
+            if event.type == pg.QUIT:
+                pg.quit()
+                sys.exit()
+            if event.type == pg.KEYDOWN:
+                return GameScene.MENU
+        clock.tick(60)
+    return GameScene.MENU

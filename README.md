@@ -6,11 +6,6 @@
 パッケージで作ります。4体のゴーストがプレイヤーを追いかけ、追いかける目標の
 決め方はゴーストごとに違います。
 
-<!--
-  このファイルの読み方
-  - 「TODO (ykojima)」と書かれた節は ykojima の担当分で、本人が後で書く。
-  - それ以外は、すでにあるコード(tsugimot の担当分)の説明。
--->
 
 ## 目次
 
@@ -63,7 +58,7 @@
 | メインメニュー、遊び方、一時停止、ゲームオーバー、クリアの各画面 | 実装済み |
 | ハイスコアの保存と名前入力 | 実装済み |
 | エントリーポイント `pac-man.py`(メインループと画面の切り替え) | 実装済み |
-| パッケージ化と公開サイトへの配信 | TODO (ykojima) |
+| パッケージ化と公開サイトへの配信 | 実装済み(Itch.io 向けビルド作成済み) |
 
 ---
 
@@ -100,8 +95,9 @@ make run        # python3 pac-man.py config.json
 | `install` | 仮想環境 `.venv/` を作り、依存パッケージをすべて入れる |
 | `run` | `config.json` でゲームを起動する |
 | `debug` | Python の標準デバッガ(`pdb`)のもとでゲームを起動する |
-| `clean` | `__pycache__/` と `.mypy_cache/` を消す |
+| `clean` | `__pycache__/`、`.mypy_cache/`、`build/`、`dist/` を消す |
 | `fclean` | `clean` に加えて仮想環境も消す |
+| `package` | `package.sh` を実行し、配布用アーカイブ `dist/Pac-Man-linux.tar.gz` を生成する |
 | `lint` | 課題で指定されたフラグで `flake8` と `mypy` を実行する |
 | `lint-strict` | `flake8` と `mypy --strict` を実行する |
 
@@ -231,8 +227,6 @@ make run        # python3 pac-man.py config.json
 
 - 保存先と形式:設定ファイルの `highscore_filename` で指定されたファイルに、
   `[{"name": "ito", "score": 240}, ...]` の JSON 配列として保存します。
-  相対パスが指定された場合は `resolve_highscore_path()` でプロジェクト直下基準に
-  解決するため、どのディレクトリから起動しても同じファイルを参照します。
 - ファイルがない・壊れているときの処理:`load_scores()` は、ファイル未作成・
   空ファイル・壊れた JSON(`JSONDecodeError`)・読み込みエラー(`OSError`)の
   いずれでも例外で落とさず空リスト `[]` を返します。配列内に不正なエントリが
@@ -594,8 +588,27 @@ classDiagram
 
 ## パッケージ化
 
-> **TODO (ykojima):** 使った配信サイト(Itch.io、Steam など)、非公開ビルドへの
-> リンク、パッケージ化のツールと spec / スクリプト、パッケージを作り直す手順。
+Python 環境がないマシンでもダウンロードしてそのまま起動できるよう、**PyInstaller** を使って実行ファイル一式にパッケージ化し、**Itch.io** の無料・限定公開(Restricted)ビルドとして配信する構成にしています。
+
+- **配信プラットフォーム**: Itch.io(無料・限定公開ビルド)
+  - 配信ページ URL: https://ykojima.itch.io/pac-man-yk-ts
+  - 閲覧パスワード: `42`
+- **パッケージ化ツール / スクリプト**: PyInstaller + リポジトリルートの `package.sh`
+- **同梱物(`dist/Pac-Man/`)**:
+  - `Pac-Man`: 実行ファイル(引数なしで起動すると同じフォルダの `config.json` を自動読み込み)
+  - `assets/`: ゲーム用画像一式
+  - `config.json`: ゲーム設定ファイル
+  - `INSTRUCTIONS.txt`: 起動方法・操作キー・設定方法の簡易説明書
+
+### パッケージを再生成する手順
+
+```bash
+make package
+# または
+sh package.sh
+```
+
+`dist/Pac-Man/` に実行ファイル一式が生成され、そのままアップロードできる `dist/Pac-Man-linux.tar.gz` が出力されます。
 
 ---
 
@@ -636,7 +649,12 @@ classDiagram
   [flake8 のドキュメント](https://flake8.pycqa.org/)
 
 #### ykojima
-> **TODO (ykojima):** 自分の担当の参考文献を記述。
+- [pygame のドキュメント](https://www.pygame.org/docs/):`pygame.font` によるテキスト描画、`pygame.event`(`KEYDOWN` / `event.unicode`)による名前入力、メニュー画面の描画
+- [pygameで画面遷移を行うには? (Qiita)](https://qiita.com/macaronkunkun/items/d18388db2b7ea5bdcabf):スタート・遊び方・一時停止・終了画面を切り替えるシーン遷移の設計参考
+- [Python 標準ライブラリ (`json` / `pathlib`)](https://docs.python.org/ja/3/library/):ハイスコアの JSON 永続化とファイルパス解決
+- [PyInstaller 公式マニュアル](https://pyinstaller.org/en/stable/):`--windowed`・`--specpath` オプションおよび `sys.frozen` を使った実行時パス解決
+- [【Python初心者】exe化して納品する手順まとめ (Qiita)](https://qiita.com/erinko1108/items/ea0986880f3cc78fc7c7):PyInstaller でのビルド手順と外部ファイル同梱時の注意点
+- [itch.io Creator Documentation](https://itch.io/docs/creators/):限定公開(Restricted)ビルドのアップロードと配布手順
 
 ### AI の使い方
 
@@ -654,4 +672,10 @@ AI(Claude Code)は、繰り返しの多い作業の補助として使いまし�
 レベルのルール)は自分で書きました。
 
 #### ykojima
-> **TODO (ykojima):** 自分の担当分で AI を使ったなら、その使い方を追記する。
+AI は調査やリファクタリングなどの補助として使用し、出力や修正内容はすべて自分で確認したうえで動作確認を行っています。
+
+- **エラー原因特定と解析**:実行時エラーやパッケージ化時のパス・モジュール読み込みエラーの原因調査と切り分け。
+- **リファクタリング・品質確認**:メニュー画面やハイスコア処理の重複整理、例外処理の追加、`flake8` / `mypy` のチェック。
+- **ドキュメント**:README の担当セクションおよび docstringの作成補助。
+- **コードリーディングの補助**:ペアが作成したバックエンド側の実装内容やインターフェースの把握。
+- **マージの補助**:`main` ブランチとの差分確認およびブランチ統合時の確認作業。
