@@ -6,11 +6,16 @@ Parser : 設定ファイルを読み込んでGameDataを作るクラス
 
 from typing import Any, cast
 from src.data.datas import (
-    JsonConfig, LevelConfig, WindowConfig, GameConfig, GameData
+    JsonConfig, LevelEntry, LevelConfig, WindowConfig, GameConfig, GameData
 )
 from mazegenerator import MazeGenerator  # type: ignore[import-untyped]
 import sys
 import json
+
+
+DEFAULT_LEVELS: list[dict[str, int]] = [
+    {"level": 1, "width": 20, "height": 20}
+]
 
 
 class Parser:
@@ -98,9 +103,12 @@ class Parser:
 
         return data
 
-    def _divide_json_data(self) -> tuple[dict[Any, Any], dict[Any, Any]]:
+    def _divide_json_data(self) -> tuple[dict[Any, Any], list[Any]]:
         """
         設定をlevelsとそれ以外に分ける。
+
+        levelsがない、リストでない、空のときは、メッセージを出して
+        既定のレベル(DEFAULT_LEVELS)を使う。
 
         Returns:
             levels以外の設定の辞書と、levelsの値のタプル
@@ -108,10 +116,11 @@ class Parser:
         data_without_levels = {
             k: v for k, v in self._raw_json_data.items() if k != "levels"
         }
-        data_raw_levels = {
-            k: v for k, v in self._raw_json_data.items() if k == "levels"
-        }
-        data_levels = data_raw_levels["levels"]
+        data_levels = self._raw_json_data.get("levels")
+        if not isinstance(data_levels, list) or len(data_levels) == 0:
+            print("[Error] 'levels' is missing or invalid. "
+                  "Using default level.")
+            data_levels = DEFAULT_LEVELS
 
         return (data_without_levels, data_levels)
 
@@ -121,35 +130,51 @@ class Parser:
 
     def _add_to_levelconfigs(self) -> list[LevelConfig]:
         """
-        levelsの各レベルについて迷路を作り、LevelConfigのリストを作る。
+        levelsの各レベルについて値をチェックし、LevelConfigのリストを作る。
+
+        辞書でない要素はメッセージを出して読み飛ばす。
+        有効な要素が1つもないときは、既定のレベルを使う。
+
+        Returns:
+            各レベルのLevelConfigのリスト
+        """
+        keys = ("level", "width", "height")
+        levelconfigs = []
+        for level_data in self._json_data_levels:
+            if not isinstance(level_data, dict):
+                print(f"[Error] Invalid level entry {level_data!r}. "
+                      "Skipped.")
+                continue
+            entry = LevelEntry(
+                **{k: v for k, v in level_data.items() if k in keys}
+            )
+            levelconfigs.append(self._make_levelconfig(entry))
+
+        if not levelconfigs:
+            print("[Error] No valid level. Using default level.")
+            levelconfigs.append(self._make_levelconfig(LevelEntry()))
+
+        return levelconfigs
+
+    def _make_levelconfig(self, entry: LevelEntry) -> LevelConfig:
+        """
+        チェック済みのレベルの値から迷路を作り、LevelConfigを作る。
 
         迷路のシード値は、レベル0では設定のseedを使う。
         それ以外では0を使う。
         なお、mazegeneratorでは、seedが0の時はランダムな迷路を生成する。
 
+        Args:
+            entry: チェック済みのlevelsの1要素
+
         Returns:
-            各レベルのLevelConfigのリスト
+            迷路を含むLevelConfig
         """
-        levelconfigs = []
-        for level_data in self._json_data_levels:
-            level = level_data.get("level", 1)
-            width = level_data.get("width", 20)
-            height = level_data.get("height", 20)
-
-            mazegen = MazeGenerator(
-                size=(width, height),
-                seed=0 if level != 0 else self._jsonconfig.seed
-            )
-            maze = mazegen.maze
-            levelconfig = LevelConfig(
-                level=level,
-                width=width,
-                height=height,
-                maze=maze
-            )
-            levelconfigs.append(levelconfig)
-
-        return levelconfigs
+        mazegen = MazeGenerator(
+            size=(entry.width, entry.height),
+            seed=0 if entry.level != 0 else self._jsonconfig.seed
+        )
+        return LevelConfig(**entry.model_dump(), maze=mazegen.maze)
 
     def _get_windowconfig(self) -> WindowConfig:
         """既定値のWindowConfigを作る。"""

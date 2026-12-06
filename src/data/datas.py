@@ -98,21 +98,20 @@ class Position:
     y: int
 
 
-class LevelConfig(BaseModel):
+class LevelEntry(BaseModel):
     """
-    config.jsonのうち、levelsの情報と迷路の情報を格納するクラス。
+    config.jsonのlevelsの1要素(迷路を作る前の値)を格納するクラス。
+
+    迷路を作る前に値をチェックするために使う。不正な値は既定値に置き換える。
 
     Attributes:
         level: レベルの番号
         width: 迷路の幅(セルの数)
         height: 迷路の高さ(セルの数)
-        maze: 迷路の各セルの壁の情報。maze[y][x]の値は、上(1)・右(2)・
-              下(4)・左(8)のビットが立っているとその方角に壁がある
     """
     level: int = Field(default=1, ge=0)
     width: int = Field(default=20, ge=3)
     height: int = Field(default=20, ge=3)
-    maze: list[list[int]] = Field(default=[])
 
     @field_validator("*", mode="wrap")
     @classmethod
@@ -127,13 +126,26 @@ class LevelConfig(BaseModel):
             assert info.field_name is not None
             return cls.model_fields[info.field_name].default
 
+
+class LevelConfig(LevelEntry):
+    """
+    config.jsonのうち、levelsの情報と迷路の情報を格納するクラス。
+
+    Attributes:
+        level: レベルの番号(LevelEntryから継承)
+        width: 迷路の幅(セルの数)(LevelEntryから継承)
+        height: 迷路の高さ(セルの数)(LevelEntryから継承)
+        maze: 迷路の各セルの壁の情報。maze[y][x]の値は、上(1)・右(2)・
+              下(4)・左(8)のビットが立っているとその方角に壁がある
+    """
+    maze: list[list[int]] = Field(default=[])
+
     @model_validator(mode="after")
     def validate_or_generate_maze(self) -> "LevelConfig":
-        is_valid_maze = True
-        if len(self.maze[0]) != self.width:
-            is_valid_maze = False
-        if len(self.maze) != self.height:
-            is_valid_maze = False
+        is_valid_maze = (
+            len(self.maze) == self.height
+            and all(len(row) == self.width for row in self.maze)
+        )
 
         if not is_valid_maze:
             print("[Error] Invalid Maze")
@@ -142,7 +154,7 @@ class LevelConfig(BaseModel):
                 size=(self.width, self.height),
                 seed=0
             )
-            object.__setattr__(self, "maze", new_maze)
+            object.__setattr__(self, "maze", new_maze.maze)
 
         return self
 
