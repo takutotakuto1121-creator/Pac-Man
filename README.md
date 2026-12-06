@@ -44,22 +44,6 @@ How the game works:
   are left.
 - A **cheat mode** (invincibility, level skip) makes the review easier.
 
-Feature status:
-
-| Feature | Status |
-| --- | --- |
-| Loading the config file (JSON with `#` comments) and validating values | Done |
-| Maze generation with the assigned A-Maze-ing package | Done |
-| Pac-Man movement (arrow keys / WASD, buffered turns) | Done |
-| Ghost AI (4 personalities, chase / scatter / frightened / eaten) | Done |
-| Pacgum and super-pacgum placement, score, lives, time limit | Done |
-| Game rendering (maze, sprites, animations) and HUD | Done |
-| Cheat mode (invincibility, level skip) | Done |
-| Main menu, instructions, pause, game over and victory screens | Done |
-| Saving highscores and entering a player name | Done |
-| Entry point `pac-man.py` (main loop and scene switching) | Done |
-| Packaging and distribution on a public platform | Done (Itch.io build uploaded) |
-
 ---
 
 ## Instructions
