@@ -648,13 +648,15 @@ same interface.
 | **tsugimot** | **Backend**: loading and validating the config file, data structures (`GameData`), integrating the maze generator package, character movement, ghost AI, pacgum placement, level logic (collisions, score, lives, time limit, cheat mode), game rendering and HUD | `src/character/*`, `src/data/*`, `src/game/level.py` |
 | **ykojima** | **Frontend, entry point, highscores and packaging**: main loop and scene switching in `pac-man.py`, the start / instructions / pause / end menu screens, highscore validation, saving and ranking display, packaging and distribution of the executable | `pac-man.py`, `src/menu/*`, `src/data/highscore.py` |
 
-Work was done on a separate Git branch for each feature and merged into
-`main` through pull requests.
+Tasks were managed in Jira, and the team communicated on Discord. Work was
+done on a separate Git branch for each feature and merged into `main` through
+pull requests. The Git history is the record of the actual progress.
 
 ### Project Management Directory
 
-Schedules, progress tracking, risk analysis, acceptance tests and other
-documents are in [【directory name】](【directory name】/).
+The timeline (with a Gantt chart), team organization, technical decisions,
+risk analysis and acceptance tests are in
+[`project_management/`](project_management/README.md).
 
 ---
 
