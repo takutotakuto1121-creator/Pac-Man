@@ -2,6 +2,8 @@
 
 **English** | [日本語](README_ja.md)
 
+[← Back to the main README](../README.md#project-management)
+
 This directory contains the project management documents for Pac-Man
 (tsugimot, ykojima).
 

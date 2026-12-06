@@ -2,6 +2,8 @@
 
 [English](README.md) | **日本語**
 
+[← メインの README に戻る](../README_ja.md#project-management)
+
 このディレクトリには、Pac-Man(tsugimot、ykojima)のプロジェクト管理の資料を
 まとめています。
 
