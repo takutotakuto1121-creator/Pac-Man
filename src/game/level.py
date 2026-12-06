@@ -71,7 +71,13 @@ class Level:
         if keys[pg.K_c] and not was_pressed:
             self.data.session.cheat = not self.data.session.cheat
 
-        if self.data.session.cheat and (keys[pg.K_n] or keys[pg.K_q]):
+        # 押した瞬間だけスキップする。
+        was_skip_pressed = (
+            prev_keys is None or prev_keys[pg.K_n] or prev_keys[pg.K_q]
+        )
+        is_skip_pressed = keys[pg.K_n] or keys[pg.K_q]
+        if (self.data.session.cheat and is_skip_pressed
+                and not was_skip_pressed):
             self._clear_level()
             return
 
