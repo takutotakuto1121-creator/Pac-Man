@@ -8,7 +8,7 @@ from typing import Any, cast
 from src.data.datas import (
     JsonConfig, LevelEntry, LevelConfig, WindowConfig, GameConfig, GameData
 )
-from mazegenerator import MazeGenerator  # type: ignore[import-untyped]
+from mazegenerator import MazeGenerator
 import sys
 import json
 

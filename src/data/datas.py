@@ -24,7 +24,7 @@ from src.character.character import Character
 from src.character.pacman import PacMan
 from src.character.ghosts import Blinky, Pinky, Inky, Clyde
 from src.character.pacgums import PacGum, SuperPacGum
-from mazegenerator import MazeGenerator  # type: ignore[import-untyped]
+from mazegenerator import MazeGenerator
 import pygame as pg
 import random
 
