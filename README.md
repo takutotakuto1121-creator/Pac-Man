@@ -463,13 +463,24 @@ a small maze is not a problem.
 
 ```text
 .
+├── README.md                  # this file (English)
+├── README_ja.md               # this file (Japanese)
 ├── pac-man.py                 # entry point (main loop and scene switching)
 ├── config.json                # example config file
-├── highscore.json             # highscore file (created and updated at runtime)
+├── highscore.json             # highscore file (created at runtime, not in Git)
 ├── Makefile
 ├── requirements.txt
 ├── mazegenerator-2.1.0-py3-none-any.whl   # assigned A-Maze-ing package
-├── assets/                    # images (Pac-Man, ghosts, pacgums)
+├── package.sh                 # packaging script (PyInstaller)
+├── INSTRUCTIONS.txt           # short instructions bundled with the package
+├── assets/                    # images
+│   ├── pacman-up/             # Pac-Man animation frames, one folder per direction
+│   ├── pacman-down/
+│   ├── pacman-left/
+│   ├── pacman-right/
+│   ├── ghosts/                # Blinky, Pinky, Inky, Clyde, frightened, eaten
+│   └── other/                 # pacgums
+├── project_management/        # project management documents (English / Japanese)
 └── src/
     ├── data/
     │   ├── enums.py           # GameScene, Direction, GhostMode, Speed, Time

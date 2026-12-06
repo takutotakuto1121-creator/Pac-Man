@@ -445,13 +445,24 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 
 ```text
 .
+├── README.md                  # この文書(英語版)
+├── README_ja.md               # この文書(日本語版)
 ├── pac-man.py                 # エントリーポイント(メインループとシーン切り替え)
 ├── config.json                # 設定ファイルの例
-├── highscore.json             # ハイスコア保存先(実行時に自動生成・更新)
+├── highscore.json             # ハイスコア保存先(実行時に作成。Git には含めない)
 ├── Makefile
 ├── requirements.txt
 ├── mazegenerator-2.1.0-py3-none-any.whl   # 割り当てられた A-Maze-ing パッケージ
-├── assets/                    # 画像(パックマン、ゴースト、パックガム)
+├── package.sh                 # パッケージ化のスクリプト(PyInstaller)
+├── INSTRUCTIONS.txt           # パッケージに同梱する簡易説明書
+├── assets/                    # 画像
+│   ├── pacman-up/             # パックマンのアニメーション(向きごとのフォルダ)
+│   ├── pacman-down/
+│   ├── pacman-left/
+│   ├── pacman-right/
+│   ├── ghosts/                # Blinky、Pinky、Inky、Clyde、frightened、eaten
+│   └── other/                 # パックガム
+├── project_management/        # プロジェクト管理の資料(英語・日本語)
 └── src/
     ├── data/
     │   ├── enums.py           # GameScene, Direction, GhostMode, Speed, Time
