@@ -20,7 +20,7 @@ run: install
 	$(PYTHON) pac-man.py config.json
 
 debug:install
-	$(PYTHON) -pdb pac-man.py config.json
+	$(PYTHON) -m pdb pac-man.py config.json
 
 clean:
 	rm -rf __pycache__/
