@@ -13,10 +13,8 @@ git log --all --date=short --format='%ad %an %s'
 
 ykojima の作業は、`feat/my-changes` と `merged` のブランチから取っています。
 
-## Planned Schedule
-
-計画とタスクの状況は Jira で管理しました。
-【Jira のスクリーンショットまたはエクスポートへのリンク】
+計画とタスクの状況は Jira で管理しました。このページは、実際の進み具合の
+記録です。
 
 ## Gantt Chart (Actual Progress)
 

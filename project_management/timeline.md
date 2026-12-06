@@ -13,10 +13,8 @@ git log --all --date=short --format='%ad %an %s'
 
 ykojima's work is taken from the `feat/my-changes` and `merged` branches.
 
-## Planned Schedule
-
-The plan and the task status were managed in Jira.
-【link to a screenshot or export of the Jira board】
+The plan and the task status were managed in Jira. This page records the
+actual progress.
 
 ## Gantt Chart (Actual Progress)
 

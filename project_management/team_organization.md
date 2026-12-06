@@ -47,4 +47,5 @@ object, `GameData`, and the current screen, `data.scene`.
   were fixed on 12/02 (commits "諸々のバグ修正とissueの洗い出し" and
   "issue色々解決").
 - On 12/06, the whole project was checked against the subject. The problems
-  found and their fixes are listed in [Acceptance Tests](acceptance_tests.md).
+  found (a crash when `levels` was missing, the cheat level skip, `make debug`
+  and `make lint`) were fixed the same day. See [Risk Analysis](risk_analysis.md).

@@ -635,8 +635,8 @@ classDiagram
 
 ### Project Management Directory
 
-スケジュール(ガントチャート付き)、担当と進め方、設計の選択、リスク分析、
-受け入れテストの資料は
+スケジュール(ガントチャート付き)、担当と進め方、設計の選択、リスク分析の
+資料は
 [`project_management/`](project_management/README_ja.md) にまとめています。
 
 ---

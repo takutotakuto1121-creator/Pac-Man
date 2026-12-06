@@ -29,4 +29,3 @@
 | [Team Organization](team_organization_ja.md) | 担当、ツール、進め方、問題への対応 |
 | [Technical Decisions](decisions_ja.md) | 主な設計の選択とその理由 |
 | [Risk Analysis](risk_analysis_ja.md) | リスク、対策、実際に起きたこと |
-| [Acceptance Tests](acceptance_tests_ja.md) | 課題の要件に沿ったテスト、見つけたバグと修正 |

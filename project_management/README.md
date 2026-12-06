@@ -30,4 +30,3 @@ This directory contains the project management documents for Pac-Man
 | [Team Organization](team_organization.md) | Who did what, tools, workflow, how issues were handled |
 | [Technical Decisions](decisions.md) | Main design choices and the reasons for them |
 | [Risk Analysis](risk_analysis.md) | Risks, mitigations, and what actually happened |
-| [Acceptance Tests](acceptance_tests.md) | Features tested against the subject, bugs found and fixed |

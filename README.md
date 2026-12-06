@@ -654,8 +654,8 @@ pull requests. The Git history is the record of the actual progress.
 
 ### Project Management Directory
 
-The timeline (with a Gantt chart), team organization, technical decisions,
-risk analysis and acceptance tests are in
+The timeline (with a Gantt chart), team organization, technical decisions
+and risk analysis are in
 [`project_management/`](project_management/README.md).
 
 ---
