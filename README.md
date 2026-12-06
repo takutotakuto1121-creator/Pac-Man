@@ -7,23 +7,21 @@
 決め方はゴーストごとに違います。
 
 
-## 目次
+## Table of Contents
 
-- [概要](#概要)
-- [実行方法](#実行方法)
-- [操作方法](#操作方法)
-- [設定ファイル](#設定ファイル)
-- [ハイスコア](#ハイスコア)
-- [迷路生成](#迷路生成)
-- [実装](#実装)
-- [ソフトウェア構成](#ソフトウェア構成)
-- [パッケージ化](#パッケージ化)
-- [プロジェクト管理](#プロジェクト管理)
-- [参考資料](#参考資料)
+- [Description](#description)
+- [Instructions](#instructions)
+- [Configuration](#configuration)
+- [Highscore](#highscore)
+- [Maze Generation](#maze-generation)
+- [Implementation](#implementation)
+- [General Software Architecture](#general-software-architecture)
+- [Project Management](#project-management)
+- [Resources](#resources)
 
 ---
 
-## 概要
+## Description
 
 このプロジェクトの目的は、アーケードの名作 *Pac-Man* を、オブジェクト指向で
 整理された Python のゲームとして作り直すことです。`mypy` による型チェック、
@@ -62,9 +60,9 @@
 
 ---
 
-## 実行方法
+## Instructions
 
-### 必要なもの
+### Requirements
 
 - Python **3.10** 以上
 - `make`
@@ -75,7 +73,7 @@ Python の依存パッケージは、割り当てられた迷路生成パッケ�
 (`mazegenerator-2.1.0-py3-none-any.whl`)も含めてすべて `requirements.txt` に
 書いてあります。`make install` で、ローカルの仮想環境にまとめて入ります。
 
-### インストールと実行
+### Installation and Execution
 
 ```bash
 make install    # .venv/ を作り、requirements.txt(迷路生成パッケージを含む)を入れる
@@ -88,7 +86,7 @@ make run        # python3 pac-man.py config.json
 .venv/bin/python3 pac-man.py config.json
 ```
 
-### Makefile のルール
+### Makefile Rules
 
 | ルール | 内容 |
 | --- | --- |
@@ -101,20 +99,18 @@ make run        # python3 pac-man.py config.json
 | `lint` | 課題で指定されたフラグで `flake8` と `mypy` を実行する |
 | `lint-strict` | `flake8` と `mypy --strict` を実行する |
 
----
+### Controls
 
-## 操作方法
-
-### ゲーム中
+#### In Game
 
 | キー | 動作 |
 | --- | --- |
 | `↑` `↓` `←` `→` または `W` `A` `S` `D` | パックマンを動かす。入力は先行して受け付け、曲がれる分かれ道に着いたときに曲がる。 |
-| `P` または `E` | 一時停止する |
+| `P` / `E` / `ESC` | 一時停止する |
 | `C` | チートモードのオン / オフを切り替える |
 | `N` または `Q` *(チートモード中のみ)* | 今のレベルをスキップする(クリア扱い) |
 
-### チートモード
+#### Cheat Mode
 
 チートモードは、評価者がすべての機能をすぐに確かめられるようにするためのものです。
 
@@ -122,7 +118,7 @@ make run        # python3 pac-man.py config.json
 - **レベルスキップ**:`N` / `Q` で今のレベルをすぐにクリアします。最後の
   レベルなら、クリア画面に進みます。
 
-### メニュー
+#### Menus
 
 | 画面 | キー | 動作 |
 | --- | --- | --- |
@@ -137,16 +133,40 @@ make run        # python3 pac-man.py config.json
 | 終了画面(名前入力) | `ENTER` | スコアを保存し、メインメニューに戻る(空欄時は `PLAYER`) |
 | 終了画面(名前入力) | `ESC` | 保存せずにメインメニューに戻る |
 
+### Packaging
+
+Python 環境がないマシンでもダウンロードしてそのまま起動できるよう、**PyInstaller** を使って実行ファイル一式にパッケージ化し、**Itch.io** の無料・限定公開(Restricted)ビルドとして配信する構成にしています。
+
+- **配信プラットフォーム**: Itch.io(無料・限定公開ビルド)
+  - 配信ページ URL: https://ykojima.itch.io/pac-man-yk-ts
+  - 閲覧パスワード: `42`
+- **パッケージ化ツール / スクリプト**: PyInstaller + リポジトリルートの `package.sh`
+- **同梱物(`dist/Pac-Man/`)**:
+  - `Pac-Man`: 実行ファイル(引数なしで起動すると同じフォルダの `config.json` を自動読み込み)
+  - `assets/`: ゲーム用画像一式
+  - `config.json`: ゲーム設定ファイル
+  - `INSTRUCTIONS.txt`: 起動方法・操作キー・設定方法の簡易説明書
+
+#### Rebuilding the Package
+
+```bash
+make package
+# または
+sh package.sh
+```
+
+`dist/Pac-Man/` に実行ファイル一式が生成され、そのままアップロードできる `dist/Pac-Man-linux.tar.gz` が出力されます。
+
 ---
 
-## 設定ファイル
+## Configuration
 
 プログラムは、コマンドライン引数で渡された JSON ファイルを読み込みます。
 通常の JSON に加えて、**空白を除いた最初の文字が `#` の行はコメント**として
 読み飛ばします。コメントは1行まるごとに書く必要があり、値の後ろに同じ行で
 `#` を書く書き方には対応していません。
 
-### 例
+### Example
 
 ```jsonc
 # Pac-Man configuration file
@@ -168,46 +188,49 @@ make run        # python3 pac-man.py config.json
 }
 ```
 
-### 全体のキー
+### Top-level Keys
+
+`levels` 以外のキーは省略でき、省略したときは既定値を使います。
 
 | キー | 型 | 制約 | 既定値 | 意味 |
 | --- | --- | --- | --- | --- |
 | `highscore_filename` | 文字列 | 空でない | `"highscore.json"` | ハイスコアを保存するファイル |
-| `lives` | 整数 | `>= 1` | 必須 | ゲーム開始時の残機 |
-| `pacgum` | 整数 | `>= 0` | 必須 | 1レベルに置く普通のパックガムの数。スーパーパックガムは含まない。迷路の空きセルの数が上限。 |
-| `points_per_pacgum` | 整数 | `>= 0` | 必須 | パックガム1個の得点 |
-| `points_per_super_pacgum` | 整数 | `>= 0` | 必須 | スーパーパックガム1個の得点 |
-| `points_per_ghost` | 整数 | `>= 0` | 必須 | frightened のゴーストを食べたときの得点 |
-| `seed` | 整数 | `>= 1` | 必須 | 迷路生成パッケージに渡すシード値([迷路生成](#迷路生成)を参照) |
-| `level_max_time` | 整数 | `>= 1` | 必須 | 1レベルの制限時間(秒) |
-| `levels` | 配列 | 1つ以上 | 必須 | レベルの一覧。**配列の順番**に遊ぶ |
+| `lives` | 整数 | `>= 1` | `3` | ゲーム開始時の残機 |
+| `pacgum` | 整数 | `>= 0` | `42` | 1レベルに置く普通のパックガムの数。スーパーパックガムは含まない。迷路の空きセルの数が上限。 |
+| `points_per_pacgum` | 整数 | `>= 0` | `10` | パックガム1個の得点 |
+| `points_per_super_pacgum` | 整数 | `>= 0` | `50` | スーパーパックガム1個の得点 |
+| `points_per_ghost` | 整数 | `>= 0` | `200` | frightened のゴーストを食べたときの得点 |
+| `seed` | 整数 | `>= 1` | `42` | 迷路生成パッケージに渡すシード値([Maze Generation](#maze-generation)を参照) |
+| `level_max_time` | 整数 | `>= 1` | `90` | 1レベルの制限時間(秒) |
+| `levels` | 配列 | 1つ以上 | なし(必須) | レベルの一覧。**配列の順番**に遊ぶ |
 
-### `levels` の各要素のキー
+### Keys of Each `levels` Entry
 
-各要素には、次の3つのキーを**この順番で**ちょうど書く必要があります。
-
-| キー | 型 | 制約 | 意味 |
-| --- | --- | --- | --- |
-| `level` | 整数 | `>= 0` | HUD に表示するレベル番号。`0` は迷路生成で特別な意味を持つ。 |
-| `width` | 整数 | `>= 3` | 迷路の幅(セル数) |
-| `height` | 整数 | `>= 3` | 迷路の高さ(セル数) |
+| キー | 型 | 制約 | 既定値 | 意味 |
+| --- | --- | --- | --- | --- |
+| `level` | 整数 | `>= 0` | `1` | HUD に表示するレベル番号。`0` は迷路生成で特別な意味を持つ。 |
+| `width` | 整数 | `>= 3` | `20` | 迷路の幅(セル数) |
+| `height` | 整数 | `>= 3` | `20` | 迷路の高さ(セル数) |
 
 迷路生成パッケージが迷路の中央に描く「42」の模様には、**14 × 10** セル以上の
 迷路が必要です。それより小さい迷路では、模様なしで作られます。
 
-### 値のチェック
+### Validation and Error Handling
 
 設定ファイルの各部分は、変更できない(frozen な)`pydantic` のモデル
 (`JsonConfig`、`LevelConfig`)に読み込まれ、読み込み時に型と範囲が
-チェックされます。
+チェックされます。誤りの種類ごとの動作は次のとおりです。
 
-- **知らないキーは無視します**。余分なキーを書いても問題ありません。
-- 必須キーがない、型が違う、範囲外の値がある、といった誤りはゲーム開始前に
-  検出されます。
+| 誤りの種類 | 動作 |
+| --- | --- |
+| 知らないキー | 無視する。余分なキーを書いても問題ない。 |
+| キーがない(`levels` 以外) | 既定値を使う。 |
+| 型が違う、範囲外の値 | `[Error] ...` というメッセージを標準出力に出し、そのキーだけ既定値を使ってゲームを続ける。 |
+| 引数の数が違う、ファイルがない、JSON として読めない、`levels` がない | `Error: ...` というメッセージを標準エラー出力に出して終了する(終了コード `1`)。 |
 
-無効なkeyは無視されます。無効なvalueは、標準出力にエラーメッセージを出力し、デフォルト値が採用されます。
+どの場合も Python のトレースバックは表示しません。
 
-### 固定の設定
+### Fixed Settings
 
 次の値は設定ファイルのキーではなく、コード内の定数です。
 
@@ -221,7 +244,9 @@ make run        # python3 pac-man.py config.json
 
 ---
 
-## ハイスコア
+## Highscore
+
+### How It Works
 
 ハイスコアの読み書きとランキング描画は `src/data/highscore.py` にまとめています。
 
@@ -246,9 +271,23 @@ make run        # python3 pac-man.py config.json
   枠付き2列レイアウト(左:1〜5位、右:6〜10位)として表示します。スコアがまだ
   ないときは `No scores yet` と表示します。
 
+### Why We Chose This Design
+
+- **JSON ファイルにした理由**:Python の標準ライブラリ(`json`)だけで読み書きでき、
+  追加のパッケージやデータベースがいりません。テキストなので、中身を直接開いて
+  確認したり、わざと壊して動作を試したりすることもできます。
+- **読み込みで落ちないようにした理由**:ハイスコアはゲームの本体ではないので、
+  ファイルに問題があってもゲームは遊べるべきだと考えました。そのため、
+  どんなエラーでも空のランキングとして扱います。書き込みに失敗したとき
+  (`OSError`)も、例外で落とさず、保存しないままゲームを続けます。
+- **読み込み時と保存時の両方でチェックする理由**:ファイルは手で書き換えられる
+  ので、保存したときに正しかったデータが、次に読むときも正しいとは限りません。
+- **保存時に上位10件に絞る理由**:ファイルが遊ぶたびに大きくなるのを防ぎ、
+  表示する内容とファイルの中身を一致させるためです。
+
 ---
 
-## 迷路生成
+## Maze Generation
 
 迷路は、**私たちに割り当てられた A-Maze-ing パッケージ**
 (`mazegenerator` バージョン 2.1.0)で作ります。リポジトリ直下に wheel として
@@ -256,7 +295,7 @@ make run        # python3 pac-man.py config.json
 コードは自分たちでは書いていません。読み込む側のコードを、パッケージの
 インターフェースに合わせています。
 
-### パッケージの呼び出し方
+### Calling the Package
 
 `Parser._add_to_levelconfigs()`(`src/data/parse.py`)が、`levels` の要素ごとに
 迷路生成器を1つ作ります。
@@ -266,7 +305,7 @@ from mazegenerator import MazeGenerator
 
 mazegen = MazeGenerator(
     size=(width, height),
-    seed=0 if level == 0 else config.seed,
+    seed=0 if level != 0 else config.seed,
 )
 maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 ```
@@ -274,12 +313,17 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 - `perfect` はパッケージの既定値 `False` のままです。perfect でない迷路は
   ループがあり行き止まりがないので、パックマンの通路に合っています。
 - **シード値**:パッケージは `seed = 0` を「シードなし」として扱い、毎回
-  ランダムな迷路を作ります。そのため `"level": 0` の要素は、実行するたびに
-  違う迷路になります。それ以外の要素は、設定ファイルの `seed` を使います。
+  ランダムな迷路を作ります。`"level": 0` の要素だけは設定ファイルの `seed` を
+  使うので、毎回同じ迷路になります。それ以外の要素は `seed = 0` で作るので、
+  実行するたびに違う迷路になります。
+- **迷路生成のエラー処理**:`LevelConfig` は、受け取った迷路の行数・列数が
+  `height`・`width` と合うかを確かめます。合わないときは `[Error] Invalid Maze`
+  と出力し、`seed = 0` で作り直します。迷路生成器が例外を出したときは、
+  ほかの設定エラーと同じく `Error: ...` を表示して終了します。
 - 迷路は**起動時に1回だけ**全レベル分作られ、各レベルの `LevelConfig` に
   保存されます。
 
-### 迷路の形式
+### Maze Format
 
 各セルは整数で、下位4ビットがそのセルの壁を表します。
 
@@ -297,9 +341,9 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 
 ---
 
-## 実装
+## Implementation
 
-### ゲームループとフレームレートに依存しない動き
+### Game Loop and Frame-rate Independent Movement
 
 `Level.update()` は1フレームに1回呼ばれます。前のフレームからの経過時間
 (`dt`、秒)を測り、すべてのキャラクターに渡します。`dt` の上限は 0.1 秒で、
@@ -315,7 +359,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 4. ゴーストとの当たり判定をする(チートモード中は行わない)。
 5. ゴーストのモードのタイマーと、レベルの制限時間を進める。
 
-### マス目の上を小数の座標で動く
+### Grid Movement with Fractional Coordinates
 
 座標は**セル単位**の小数で、セルの中心が整数の座標になります。
 `Character._move()` は次のように動かします。
@@ -330,7 +374,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 壁の判定はセルの中心でだけ行うので、キャラクターが壁を通り抜けたり、角を
 斜めに横切ったりすることはありません。
 
-### ゴーストの AI
+### Ghost AI
 
 すべてのゴーストは、迷路をグラフとみなした **A\*** で道を探します
 (1マスの移動コストは1、ヒューリスティックはマンハッタン距離、優先度付き
@@ -358,7 +402,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 レベルは `CHASE` から始まります。スーパーパックガムを食べると、`EATEN` でない
 すべてのゴーストが frightened になります。
 
-### パックガムの配置
+### Pacgum Placement
 
 パックガムは均等には置きません。`GameData._get_pacgums()` は、迷路の中に
 取りに行きたくなる場所ができるように、パックガムを**かたまり**にして置きます。
@@ -373,7 +417,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 個数は空きセルの数が上限なので、小さい迷路に大きな `pacgum` の値を書いても
 問題ありません。
 
-### 当たり判定、残機、制限時間
+### Collisions, Lives and Time Limit
 
 - 2つの物体の距離が、x 方向と y 方向のどちらも**半セル未満**なら当たりです。
 - frightened のゴーストに当たると、`+points_per_ghost` 点で、そのゴーストは
@@ -384,7 +428,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 - 残機がなくなると、画面は `GAME_OVER` になります。スコアが減ることは
   ありません。
 
-### 描画と HUD
+### Rendering and HUD
 
 - 1セルの大きさは、迷路全体が上下左右 40 px 以上の余白を残して収まるように、
   ウィンドウの大きさから計算します。迷路は中央に置きます。
@@ -396,7 +440,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 - 画面下の HUD には、**スコア、残機、レベル、残り時間**を表示します。各項目は
   ウィンドウの幅の4分の1を使い、はみ出しそうな文字は縮めます。
 
-### コードの品質
+### Code Quality
 
 - すべての関数とクラスに型ヒントと docstring(Google スタイル)を書いています。
 - 開発中は `make lint`(`flake8` + `mypy`)でチェックしています。
@@ -405,9 +449,9 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 
 ---
 
-## ソフトウェア構成
+## General Software Architecture
 
-### ディレクトリ構成
+### Directory Layout
 
 ```text
 .
@@ -438,7 +482,7 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
         └── menu_end.py        # クリア / ゲームオーバー画面と名前入力
 ```
 
-### データ構造
+### Data Structures
 
 ゲームの状態はすべて**1つの `GameData`** にまとめています。中身は
 **リセットされるタイミング**で分けているので、新しいゲームや新しいレベルを
@@ -460,7 +504,7 @@ GameData
 持たず、`GameData` を**読んで書き換えるだけ**です。そのため、画面側は必要な
 情報をすべて1か所から読めます。
 
-### クラス図
+### Class Diagram
 
 ```mermaid
 classDiagram
@@ -547,7 +591,7 @@ classDiagram
 パックガムは動きませんが、`Character` のサブクラスにしています。こうすると、
 座標の扱いと当たり判定をほかのキャラクターと共通にできます。
 
-### ゲーム処理と画面側の受け渡し
+### Interface Between Game Logic and Screens
 
 `Level` は `data.scene == GameScene.GAME` の間だけ動きます。ゲームやレベルの
 終わりは `data.scene` を変えて知らせ、メインループがそれに応じて処理します。
@@ -562,7 +606,7 @@ classDiagram
 メインループは毎フレーム `level.update()`、`level.draw(screen)`、
 `pygame.display.flip()` の順に呼びます。
 
-### メインループと画面モジュールの構成
+### Main Loop and Screen Modules
 
 エントリーポイントの `pac-man.py` は `Parser` で `GameData` を構築し、
 `data.scene` の値に応じて各画面関数と `Level` を切り替えます。
@@ -586,35 +630,9 @@ classDiagram
 
 ---
 
-## パッケージ化
+## Project Management
 
-Python 環境がないマシンでもダウンロードしてそのまま起動できるよう、**PyInstaller** を使って実行ファイル一式にパッケージ化し、**Itch.io** の無料・限定公開(Restricted)ビルドとして配信する構成にしています。
-
-- **配信プラットフォーム**: Itch.io(無料・限定公開ビルド)
-  - 配信ページ URL: https://ykojima.itch.io/pac-man-yk-ts
-  - 閲覧パスワード: `42`
-- **パッケージ化ツール / スクリプト**: PyInstaller + リポジトリルートの `package.sh`
-- **同梱物(`dist/Pac-Man/`)**:
-  - `Pac-Man`: 実行ファイル(引数なしで起動すると同じフォルダの `config.json` を自動読み込み)
-  - `assets/`: ゲーム用画像一式
-  - `config.json`: ゲーム設定ファイル
-  - `INSTRUCTIONS.txt`: 起動方法・操作キー・設定方法の簡易説明書
-
-### パッケージを再生成する手順
-
-```bash
-make package
-# または
-sh package.sh
-```
-
-`dist/Pac-Man/` に実行ファイル一式が生成され、そのままアップロードできる `dist/Pac-Man-linux.tar.gz` が出力されます。
-
----
-
-## プロジェクト管理
-
-### 役割分担
+### Team Organization
 
 | メンバー | 担当 | 担当ファイル |
 | --- | --- | --- |
@@ -624,14 +642,16 @@ sh package.sh
 作業は機能ごとに Git のブランチを分けて進め、プルリクエストで `main` に
 マージしています。
 
-> **TODO:** プロジェクト管理用ディレクトリ(スケジュール、進捗の記録、
-> リスク分析、受け入れテストなど)へのリンクと、プロジェクトの進め方の概要。
+### Project Management Directory
+
+スケジュール、進捗の記録、リスク分析、受け入れテストなどの資料は
+[【ディレクトリ名】](【ディレクトリ名】/) にまとめています。
 
 ---
 
-## 参考資料
+## Resources
 
-### 文献・資料
+### References
 
 #### tsugimot
 - [pygame のドキュメント](https://www.pygame.org/docs/):画面表示、描画、
@@ -656,7 +676,7 @@ sh package.sh
 - [【Python初心者】exe化して納品する手順まとめ (Qiita)](https://qiita.com/erinko1108/items/ea0986880f3cc78fc7c7):PyInstaller でのビルド手順と外部ファイル同梱時の注意点
 - [itch.io Creator Documentation](https://itch.io/docs/creators/):限定公開(Restricted)ビルドのアップロードと配布手順
 
-### AI の使い方
+### AI Usage
 
 #### tsugimot
 AI(Claude Code)は、繰り返しの多い作業の補助として使いました。出力はすべて
