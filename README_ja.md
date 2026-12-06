@@ -8,6 +8,8 @@
 パッケージで作ります。4体のゴーストがプレイヤーを追いかけ、追いかける目標の
 決め方はゴーストごとに違います。
 
+![image](assets/picture.png)
+
 
 ## Table of Contents
 
