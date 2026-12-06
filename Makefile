@@ -28,14 +28,19 @@ clean:
 	rm -rf */*/__pycache__/
 	rm -rf .mypy_cache/
 	rm -rf */.mypy_cache/
+	rm -rf build/
+	rm -rf dist/
+
+package: install
+	sh package.sh
 
 fclean:clean
 	rm -rf $(VENV)
 
 lint:install
-	$(FLAKE8) --exclude=$(VENV) .
-	$(MYPY) $(FLAGS) --exclude $(VENV) .
+	$(FLAKE8) --exclude=$(VENV),build,dist .
+	$(MYPY) $(FLAGS) --exclude '($(VENV)|build|dist)' .
 
 lint-strict: install
-	$(FLAKE8) --exclude=$(VENV) .
-	$(MYPY) --strict --exclude $(VENV) .
+	$(FLAKE8) --exclude=$(VENV),build,dist .
+	$(MYPY) --strict --exclude '($(VENV)|build|dist)' .
