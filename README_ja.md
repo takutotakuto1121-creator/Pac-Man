@@ -133,7 +133,6 @@ Python 環境がないマシンでもダウンロードしてそのまま起動�
   - `Pac-Man`: 実行ファイル(引数なしで起動すると同じフォルダの `config.json` を自動読み込み)
   - `assets/`: ゲーム用画像一式
   - `config.json`: ゲーム設定ファイル
-  - `INSTRUCTIONS.txt`: 起動方法・操作キー・設定方法の簡易説明書
 
 #### Rebuilding the Package
 
@@ -456,7 +455,6 @@ maze = mazegen.maze          # list[list[int]]、maze[y][x] で参照する
 ├── requirements.txt
 ├── mazegenerator-2.1.0-py3-none-any.whl   # 割り当てられた A-Maze-ing パッケージ
 ├── package.sh                 # パッケージ化のスクリプト(PyInstaller)
-├── INSTRUCTIONS.txt           # パッケージに同梱する簡易説明書
 ├── assets/                    # 画像
 │   ├── pacman-up/             # パックマンのアニメーション(向きごとのフォルダ)
 │   ├── pacman-down/

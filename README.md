@@ -138,7 +138,6 @@ distributed as a free, restricted build on **Itch.io**.
     the same folder)
   - `assets/`: all game images
   - `config.json`: the game configuration file
-  - `INSTRUCTIONS.txt`: short instructions (how to start, controls, configuration)
 
 #### Rebuilding the Package
 
@@ -474,7 +473,6 @@ a small maze is not a problem.
 ├── requirements.txt
 ├── mazegenerator-2.1.0-py3-none-any.whl   # assigned A-Maze-ing package
 ├── package.sh                 # packaging script (PyInstaller)
-├── INSTRUCTIONS.txt           # short instructions bundled with the package
 ├── assets/                    # images
 │   ├── pacman-up/             # Pac-Man animation frames, one folder per direction
 │   ├── pacman-down/
