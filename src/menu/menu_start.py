@@ -39,7 +39,9 @@ def menu_start(data: GameData, screen: pg.Surface) -> GameScene:
     )
     img = title_font.render("Pac-Man", True, text_col)
     start = font.render("Push SPACE to start", True, title_col)
-    guide = sub_font.render("Press H for How to Play", True, sub_col)
+    guide = sub_font.render(
+        "Press H for How to Play  |  Press ESC to Quit", True, sub_col
+    )
     title_spot = img.get_rect(center=(width / 2, 85))
     intro_spot = start.get_rect(center=(width / 2, 170))
     guide_spot = guide.get_rect(center=(width / 2, 212))

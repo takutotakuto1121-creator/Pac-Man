@@ -38,9 +38,9 @@ fclean:clean
 	rm -rf $(VENV)
 
 lint:install
-	$(FLAKE8) --exclude=$(VENV),build,dist .
+	$(FLAKE8)
 	$(MYPY) $(FLAGS) --exclude '($(VENV)|build|dist)' .
 
 lint-strict: install
-	$(FLAKE8) --exclude=$(VENV),build,dist .
+	$(FLAKE8)
 	$(MYPY) --strict --exclude '($(VENV)|build|dist)' .

@@ -93,6 +93,8 @@ def main() -> None:
 
             else:
                 data.scene = GameScene.MENU
+    except KeyboardInterrupt:
+        pass
     finally:
         pg.quit()
 
