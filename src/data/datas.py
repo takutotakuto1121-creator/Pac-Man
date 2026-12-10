@@ -15,7 +15,8 @@ GameData                    : ゲーム内のすべてのデータ
 
 from pydantic import (
     BaseModel, Field, ConfigDict, field_validator, model_validator,
-    ValidationError, ValidationInfo, ValidatorFunctionWrapHandler
+    ValidationError, ValidationInfo, ValidatorFunctionWrapHandler,
+    StrictInt
 )
 from typing import Any
 from dataclasses import dataclass
@@ -44,15 +45,15 @@ class JsonConfig(BaseModel):
         level_max_time: 1レベルの制限時間(秒)
     """
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, strict=True)
     highscore_filename: str = Field(default="highscore.json", min_length=1)
-    lives: int = Field(default=3, ge=1)
-    pacgum: int = Field(default=42, ge=0)
-    points_per_pacgum: int = Field(default=10, ge=0)
-    points_per_super_pacgum: int = Field(default=50, ge=0)
-    points_per_ghost: int = Field(default=200, ge=0)
-    seed: int = Field(default=42, ge=1)
-    level_max_time: int = Field(default=90, ge=1)
+    lives: StrictInt = Field(default=3, ge=1)
+    pacgum: StrictInt = Field(default=42, ge=0)
+    points_per_pacgum: StrictInt = Field(default=10, ge=0)
+    points_per_super_pacgum: StrictInt = Field(default=50, ge=0)
+    points_per_ghost: StrictInt = Field(default=200, ge=0)
+    seed: StrictInt = Field(default=42, ge=1)
+    level_max_time: StrictInt = Field(default=90, ge=1)
 
     @field_validator("*", mode="wrap")
     @classmethod
@@ -78,10 +79,10 @@ class WindowConfig(BaseModel):
         fps: 1秒あたりのフレーム数の上限
     """
 
-    model_config = ConfigDict(frozen=True)
-    width: int = Field(default=800, ge=400, le=2000)
-    height: int = Field(default=600, ge=300, le=1500)
-    fps: int = Field(default=120, ge=30, le=120)
+    model_config = ConfigDict(frozen=True, strict=True)
+    width: StrictInt = Field(default=800, ge=400, le=2000)
+    height: StrictInt = Field(default=600, ge=300, le=1500)
+    fps: StrictInt = Field(default=120, ge=30, le=120)
 
 
 @dataclass(frozen=True)
@@ -109,9 +110,10 @@ class LevelEntry(BaseModel):
         width: 迷路の幅(セルの数)
         height: 迷路の高さ(セルの数)
     """
-    level: int = Field(default=1, ge=0)
-    width: int = Field(default=20, ge=3)
-    height: int = Field(default=20, ge=3)
+    model_config = ConfigDict(strict=True)
+    level: StrictInt = Field(default=1, ge=0)
+    width: StrictInt = Field(default=20, ge=3)
+    height: StrictInt = Field(default=20, ge=3)
 
     @field_validator("*", mode="wrap")
     @classmethod
